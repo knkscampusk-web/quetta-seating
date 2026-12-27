@@ -2942,11 +2942,14 @@ let _currentUser=null, _currentUserData=null, _adminMode=false;
 // ═══ 활성 모드 (Phase A) ═══
 // 'exam' = 모의고사 좌석배치 (기존), 'homeroom' = 담임시간 좌석배치 (신규)
 let _activeMode=null;  // null이면 랜딩 표시
+// v18: 매번 접속 시 모드 선택 — localStorage 저장/로드 하지 않음
 function getStoredMode(){
-  try{ return localStorage.getItem('quetta_v2_mode')||null; }catch(e){ return null; }
+  // 이전 세션에서 남은 값이 있으면 정리
+  try{ localStorage.removeItem('quetta_v2_mode'); }catch(e){}
+  return null;  // 항상 랜딩 보이게
 }
 function saveStoredMode(m){
-  try{ localStorage.setItem('quetta_v2_mode', m); }catch(e){}
+  // no-op (저장 안 함)
 }
 function clearStoredMode(){
   try{ localStorage.removeItem('quetta_v2_mode'); }catch(e){}
