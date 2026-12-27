@@ -1996,27 +1996,52 @@ body{
       <h3>🖨 인쇄 옵션</h3>
       <button class="icon-btn" onclick="closeModal('hr-print-modal')" style="margin-left:auto"><i data-lucide="x"></i></button>
     </div>
-    <div class="modal-body">
-      <div style="margin-bottom:14px">
-        <label style="font-size:11px;font-weight:700;color:var(--sl600);display:block;margin-bottom:5px">인쇄 모드</label>
-        <label style="display:flex;align-items:center;gap:6px;padding:9px 10px;border:1.5px solid var(--sl200);border-radius:6px;margin-bottom:5px;cursor:pointer;background:var(--teal-50);border-color:var(--teal)">
-          <input type="radio" name="hr-print-mode" value="announce" checked>
-          <span style="font-size:12px"><b>학생 공지용</b> — 큰 좌석번호 + 구역 색상 (자리 안내)</span>
-        </label>
-        <label style="display:flex;align-items:center;gap:6px;padding:9px 10px;border:1.5px solid var(--sl200);border-radius:6px;cursor:pointer">
-          <input type="radio" name="hr-print-mode" value="check">
-          <span style="font-size:12px"><b>담임 확인용</b> — 좌석번호 + 학생명 + 구역 색상</span>
-        </label>
+    <div class="modal-body" id="hr-print-body">
+      <!-- 섹션 1: 인쇄 모드 -->
+      <div style="margin-bottom:16px">
+        <div style="font-size:11px;font-weight:800;color:var(--sl600);margin-bottom:6px;display:flex;align-items:center;gap:5px"><span style="width:3px;height:12px;background:var(--teal);border-radius:2px"></span>인쇄 모드</div>
+        <div style="display:grid;gap:5px">
+          <label style="display:flex;align-items:center;gap:8px;padding:9px 11px;border:1.5px solid var(--teal);background:var(--teal-50);border-radius:7px;cursor:pointer">
+            <input type="radio" name="hr-print-mode" value="announce" checked>
+            <div style="flex:1">
+              <div style="font-size:12px;font-weight:800">📢 학생 공지용</div>
+              <div style="font-size:10px;color:var(--sl500)">큰 좌석번호 · 구역 색상 · 칠판 위</div>
+            </div>
+          </label>
+          <label style="display:flex;align-items:center;gap:8px;padding:9px 11px;border:1.5px solid var(--sl200);background:#fff;border-radius:7px;cursor:pointer">
+            <input type="radio" name="hr-print-mode" value="check">
+            <div style="flex:1">
+              <div style="font-size:12px;font-weight:800">👩‍🏫 담임 확인용</div>
+              <div style="font-size:10px;color:var(--sl500)">좌석번호 · 반 · 학번 · 이름 · 칠판 위</div>
+            </div>
+          </label>
+          <label style="display:flex;align-items:center;gap:8px;padding:9px 11px;border:1.5px solid var(--sl200);background:#fff;border-radius:7px;cursor:pointer">
+            <input type="radio" name="hr-print-mode" value="check-flip">
+            <div style="flex:1">
+              <div style="font-size:12px;font-weight:800">🔄 담임용 (칠판 반대)</div>
+              <div style="font-size:10px;color:var(--sl500)">담임이 교실 뒤에서 보는 시점 · 칠판 아래 · 그리드 뒤집음</div>
+            </div>
+          </label>
+        </div>
       </div>
-      <div>
-        <label style="font-size:11px;font-weight:700;color:var(--sl600);display:block;margin-bottom:5px">세부 옵션</label>
-        <label style="display:flex;align-items:center;gap:6px;padding:4px 0;font-size:12px"><input type="checkbox" id="hr-print-zone-color" checked> 구역 색상 표시 (남/여 색)</label>
-        <label style="display:flex;align-items:center;gap:6px;padding:4px 0;font-size:12px"><input type="checkbox" id="hr-print-seat-no" checked> 좌석 번호 표시</label>
-        <label style="display:flex;align-items:center;gap:6px;padding:4px 0;font-size:12px"><input type="checkbox" id="hr-print-name" checked> 학생명 표시 (확인용 전용)</label>
-        <label style="display:flex;align-items:center;gap:6px;padding:4px 0;font-size:12px"><input type="checkbox" id="hr-print-mask-name"> 🔒 이름 마스킹 (예: 홍길동 → 홍○○) — 확인용 전용</label>
-        <label style="display:flex;align-items:center;gap:6px;padding:4px 0;font-size:12px"><input type="checkbox" id="hr-print-include-notice" checked> 상단 공지란 포함</label>
-        <label style="display:flex;align-items:center;gap:6px;padding:4px 0;font-size:12px"><input type="checkbox" id="hr-print-notice" checked> "자유 착석" 안내문 (공지용)</label>
-        <label style="display:flex;align-items:center;gap:6px;padding:4px 0;font-size:12px"><input type="checkbox" id="hr-print-legend" checked> 범례 (하단)</label>
+      <!-- 섹션 2: 표시 항목 -->
+      <div style="margin-bottom:16px">
+        <div style="font-size:11px;font-weight:800;color:var(--sl600);margin-bottom:6px;display:flex;align-items:center;gap:5px"><span style="width:3px;height:12px;background:var(--peri);border-radius:2px"></span>표시 항목</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:8px;background:var(--sl50);border-radius:7px">
+          <label style="display:flex;align-items:center;gap:6px;font-size:12px"><input type="checkbox" id="hr-print-zone-color" checked> 남/여 색상</label>
+          <label style="display:flex;align-items:center;gap:6px;font-size:12px"><input type="checkbox" id="hr-print-seat-no" checked> 좌석 번호</label>
+          <label style="display:flex;align-items:center;gap:6px;font-size:12px"><input type="checkbox" id="hr-print-include-notice" checked> 상단 공지란</label>
+          <label style="display:flex;align-items:center;gap:6px;font-size:12px"><input type="checkbox" id="hr-print-legend" checked> 범례 (하단)</label>
+          <label id="hr-print-notice-wrap" style="display:flex;align-items:center;gap:6px;font-size:12px"><input type="checkbox" id="hr-print-notice" checked> "자유 착석" 안내</label>
+        </div>
+      </div>
+      <!-- 섹션 3: 담임 확인용 전용 (개인정보) -->
+      <div id="hr-print-check-only" style="margin-bottom:12px">
+        <div style="font-size:11px;font-weight:800;color:var(--sl600);margin-bottom:6px;display:flex;align-items:center;gap:5px"><span style="width:3px;height:12px;background:#f59e0b;border-radius:2px"></span>담임용 · 개인정보</div>
+        <div style="display:grid;gap:5px;padding:8px;background:#fffbeb;border:1px solid #fcd34d;border-radius:7px">
+          <label style="display:flex;align-items:center;gap:6px;font-size:12px"><input type="checkbox" id="hr-print-name" checked> 학생명 표시</label>
+          <label style="display:flex;align-items:center;gap:6px;font-size:12px"><input type="checkbox" id="hr-print-mask-name"> 🔒 이름 마스킹 (홍길동 → 홍○동)</label>
+        </div>
       </div>
     </div>
     <div style="padding:12px 18px;border-top:1px solid var(--sl200);display:flex;gap:6px;justify-content:flex-end">
@@ -3408,7 +3433,7 @@ function renderHRSeats(room){
     }
     // 일반 모드
     if(st==='void'){
-      return `<div class="seat" style="background:transparent;border:1.5px dashed var(--sl300);width:calc(var(--seat-w)*0.5)"><div class="body" style="color:var(--sl400);font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center">없음</div></div>`;
+      return `<div class="seat" style="background:#f1f5f9;border:1.5px dashed var(--sl300);width:calc(var(--seat-w)*0.5)"><div class="body" style="color:var(--sl400);font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center">없음</div></div>`;
     }
     if(st==='blocked'){
       return `<div class="seat blocked"><div class="top"><div class="seat-no">${cell.dn??''}</div></div><div class="body"></div></div>`;
@@ -4213,6 +4238,28 @@ function hrPrint(){
   const room=S_HR.rooms.find(r=>r.id===S_HR.activeRoomId);
   if(!room){toast('강의실 선택 필요','err');return;}
   openModal('hr-print-modal');
+  // 모드 전환 UX — 라디오 선택 시 섹션/스타일 업데이트
+  const updatePrintUI=()=>{
+    const mode=document.querySelector('input[name="hr-print-mode"]:checked')?.value||'announce';
+    // 모드 라벨 선택 테두리
+    document.querySelectorAll('input[name="hr-print-mode"]').forEach(inp=>{
+      const lab=inp.closest('label');
+      if(!lab) return;
+      if(inp.checked){lab.style.borderColor='var(--teal)';lab.style.background='var(--teal-50)';}
+      else {lab.style.borderColor='var(--sl200)';lab.style.background='#fff';}
+    });
+    // 담임 섹션: check 또는 check-flip일 때만
+    const checkOnly=document.getElementById('hr-print-check-only');
+    if(checkOnly) checkOnly.style.display=(mode==='check'||mode==='check-flip')?'block':'none';
+    // 자유착석 안내: announce 모드일 때만
+    const noticeWrap=document.getElementById('hr-print-notice-wrap');
+    if(noticeWrap) noticeWrap.style.display=(mode==='announce')?'flex':'none';
+  };
+  document.querySelectorAll('input[name="hr-print-mode"]').forEach(inp=>{
+    inp.removeEventListener('change', updatePrintUI);
+    inp.addEventListener('change', updatePrintUI);
+  });
+  updatePrintUI();
 }
 
 /* 이름 마스킹: 가운데만 — 모의고사 방식 (홍길동 → 홍○동) */
@@ -4228,10 +4275,12 @@ async function doHRPrint(){
   const room=S_HR.rooms.find(r=>r.id===S_HR.activeRoomId);
   if(!room) return;
   const mode=document.querySelector('input[name="hr-print-mode"]:checked')?.value||'announce';
+  const isCheckMode=(mode==='check'||mode==='check-flip');
+  const isFlipped=(mode==='check-flip');
   const showZoneColor=document.getElementById('hr-print-zone-color').checked;
   const showSeatNo=document.getElementById('hr-print-seat-no').checked;
-  const showName=mode==='check'?document.getElementById('hr-print-name').checked:false;
-  const maskName=mode==='check'?document.getElementById('hr-print-mask-name').checked:false;
+  const showName=isCheckMode?document.getElementById('hr-print-name').checked:false;
+  const maskName=isCheckMode?document.getElementById('hr-print-mask-name').checked:false;
   const showRoomNotice=document.getElementById('hr-print-include-notice').checked;
   const showNotice=document.getElementById('hr-print-notice').checked;
   const showLegend=document.getElementById('hr-print-legend').checked;
@@ -4243,12 +4292,11 @@ async function doHRPrint(){
   const colTpl=Array(room.cols).fill(0).map((_,ci)=>room.cells.some(c=>c.c===ci && c.state!=='void')?'80px':'40px').join(' ');
   const seatsHtml=cells.map(cell=>{
     const st=cell.state||'active';
-    if(st==='void') return `<div style="border:1px dashed #cbd5e1;background:transparent"></div>`;
+    if(st==='void') return `<div style="border:1px dashed #cbd5e1;background:#f1f5f9"></div>`;
     if(st==='blocked') return `<div style="background:#f1f5f9;border:1px solid #cbd5e1;display:flex;align-items:center;justify-content:center;font-size:9px;color:#64748b">미사용</div>`;
     const stu=S_HR.students.find(s=>s.고사장===room.id && +s.자리===cell.n);
     let bg='#fff', bd='#cbd5e1';
     if(showZoneColor){
-      // 학생 중심 색상 (v15)
       if(stu){
         if(stu.성별==='남'){bg='#eff6ff';bd='#93c5fd';}
         else if(stu.성별==='여'){bg='#fdf2f8';bd='#f9a8d4';}
@@ -4258,7 +4306,6 @@ async function doHRPrint(){
       }
     }
     const displayName=stu?(maskName?hrMaskName(stu.이름):stu.이름):'';
-    // 모의고사 인쇄와 동일한 셀 구성
     return `<div class="seat" style="background:${bg};border:1.5px solid ${bd};border-radius:5px;display:flex;flex-direction:column;overflow:hidden;min-height:62px">
       ${showSeatNo?`<div class="top" style="background:#0f172a;color:#fff;font-weight:800;font-size:11px;padding:2px 4px;text-align:left"><span class="seat-no">${cell.dn??''}</span></div>`:''}
       <div class="body" style="flex:1;padding:3px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px">
@@ -4276,9 +4323,11 @@ async function doHRPrint(){
   const win=window.open('','_blank','width=900,height=700');
   const now=new Date();
   const dateStr=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
-  const studentsInRoom=S_HR.students.filter(s=>s.고사장===room.id);
-  const maleCount=studentsInRoom.filter(s=>s.성별==='남').length;
-  const femaleCount=studentsInRoom.filter(s=>s.성별==='여').length;
+  // 매핑된 반 포함 타이틀
+  const mappedBans=S_HR.groupMappings.filter(m=>m.roomId===room.id).map(m=>m.banName);
+  const roomTitle=mappedBans.length?`${escapeHtml(room.name)}(${escapeHtml(mappedBans.join(','))})`:escapeHtml(room.name);
+  const boardHtml=`<div class="board">칠 판</div>`;
+  const gridHtml=`<div class="grid${isFlipped?' flipped':''}" style="grid-template-columns:${colTpl}">${seatsHtml}</div>`;
   win.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>${escapeHtml(room.name)} - 담임시간 좌석배치</title>
     <style>
     @page{size:A4;margin:12mm}
@@ -4290,14 +4339,18 @@ async function doHRPrint(){
     .room-notice{padding:10px 14px;background:#f0f9ff;border:1px solid #bae6fd;border-radius:7px;margin-bottom:12px;font-size:12px;color:#0c4a6e;line-height:1.6;white-space:pre-wrap}
     .room-notice-label{font-weight:800;color:#0369a1;margin-right:6px}
     .board{background:#0f172a;color:#fff;text-align:center;padding:10px;font-weight:700;letter-spacing:.3em;border-radius:5px;margin-bottom:12px}
+    .board-bottom{margin-top:12px;margin-bottom:0}
     .grid{display:grid;gap:4px;margin:0 auto;width:fit-content}
+    .grid.flipped{transform:rotate(180deg)}
+    .grid.flipped .seat{transform:rotate(180deg)}
     </style></head><body>
-    <h1>${escapeHtml(room.name)} — 담임시간 좌석배치</h1>
-    <div class="meta">${dateStr} · 배정 ${studentsInRoom.filter(s=>s.자리).length}명 · 남 ${maleCount} · 여 ${femaleCount}</div>
+    <h1>${roomTitle} — 담임시간 좌석배치</h1>
+    <div class="meta">${dateStr} 현재</div>
     ${showRoomNotice && roomNotice?`<div class="room-notice"><span class="room-notice-label">📢 공지</span>${escapeHtml(roomNotice)}</div>`:''}
     ${showNotice && noticeText?`<div class="notice">${noticeText}</div>`:''}
-    <div class="board">칠 판</div>
-    <div class="grid" style="grid-template-columns:${colTpl}">${seatsHtml}</div>
+    ${isFlipped?'':boardHtml}
+    ${gridHtml}
+    ${isFlipped?`<div class="board board-bottom">칠 판</div>`:''}
     ${legendHtml}
     </body></html>`);
   win.document.close();
