@@ -3160,16 +3160,13 @@ async function showHomeroomPlaceholder(){
   showScreen('main');
   const content=document.getElementById('content');
   if(!content) return;
-  // 모의고사 UI 숨김
-  const hideIfExist=(id)=>{const el=document.getElementById(id); if(el) el.style.display='none';};
-  const noticeStrip=document.getElementById('notice-strip-content')?.closest('.notice-strip');
-  if(noticeStrip) noticeStrip.style.display='none';
-  hideIfExist('exam-bar');
-  hideIfExist('exam-type-toggle');
-  hideIfExist('room-bar');
-  // 모의고사 전용 상단 액션 버튼들도 숨김
-  ['bulk-upload-btn','roster-download-btn','current-snap-save-btn','snap-list-btn'].forEach(hideIfExist);
-  // 학생 검색 창은 유지 (검색은 공통)
+  // ═══ 모의고사 전용 UI 완전 숨김 (class 기반) ═══
+  const hideBySelector=(sel)=>{document.querySelectorAll(sel).forEach(el=>el.style.display='none');};
+  hideBySelector('.exam-bar');       // "현재 모의고사" 바 전체
+  hideBySelector('.room-bar');       // 강의실 바 + 학생용/시감자용 토글
+  hideBySelector('.notice-strip');   // 공지 띠
+  const examBarActions=document.getElementById('exam-bar-actions');
+  if(examBarActions) examBarActions.style.display='none';
   // 데이터 로드
   content.innerHTML=`<div style="padding:40px;text-align:center;color:var(--sl400)"><i data-lucide="loader-2" style="width:24px;height:24px;animation:spin 1s linear infinite"></i><br>담임시간 데이터 로드 중...</div>`;
   if(window.lucide) lucide.createIcons();
