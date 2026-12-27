@@ -3702,6 +3702,7 @@ function hrSeatDragStart(e, cellKey){
 
 function hrSeatDrop(e, cellKey){
   e.preventDefault();
+  e.stopPropagation();  // 사이드바 ondrop으로 버블링 방지 (미배정 튕김 버그 수정)
   const data=e.dataTransfer.getData('text/plain')||'';
   if(!data.startsWith('hr:sb:') && !data.startsWith('hr:seat:')) return;
   const isFromSeat=data.startsWith('hr:seat:');
