@@ -1903,6 +1903,17 @@ body{
 
 <!-- 자동 구역 분리 모달 제거됨 (v15) — "구역 편집"으로 대체 -->
 
+<!-- 담임시간 모의고사 가져오기 모달 -->
+<div class="overlay" id="hr-import-exam-modal">
+  <div class="modal" style="width:95vw;max-width:520px;max-height:85vh">
+    <div class="modal-hd">
+      <h3>📥 모의고사에서 가져오기</h3>
+      <button class="icon-btn" onclick="closeModal('hr-import-exam-modal')" style="margin-left:auto"><i data-lucide="x"></i></button>
+    </div>
+    <div class="modal-body" id="hr-import-exam-content" style="max-height:70vh;overflow-y:auto"></div>
+  </div>
+</div>
+
 <!-- 담임시간 자동 배정 모달 -->
 <div class="overlay" id="hr-auto-assign-modal">
   <div class="modal" style="width:95vw;max-width:460px">
@@ -1953,8 +1964,11 @@ body{
         </div>
         <div id="hr-stu-info" style="font-size:11px;color:var(--sl500);padding:8px 10px;background:var(--sl50);border-radius:6px"></div>
       </div>
-      <div style="display:flex;gap:6px;justify-content:space-between;margin-top:14px">
-        <button class="btn btn-ghost btn-sm" id="hr-stu-delete-btn" onclick="hrStudentDelete()" style="color:var(--err)"><i data-lucide="trash-2" style="width:12px;height:12px"></i> 삭제</button>
+      <div style="display:flex;gap:6px;justify-content:space-between;margin-top:14px;flex-wrap:wrap">
+        <div style="display:flex;gap:6px">
+          <button class="btn btn-ghost btn-sm" id="hr-stu-delete-btn" onclick="hrStudentDelete()" style="color:var(--err)"><i data-lucide="trash-2" style="width:12px;height:12px"></i> 삭제</button>
+          <button class="btn btn-ghost btn-sm" id="hr-stu-unassign-btn" onclick="hrStudentUnassign()" style="color:#92400e;background:#fef3c7;border-color:#fcd34d"><i data-lucide="log-out" style="width:12px;height:12px"></i> 미배정으로 빼기</button>
+        </div>
         <div style="display:flex;gap:6px">
           <button class="btn btn-ghost btn-sm" onclick="closeModal('hr-student-edit-modal')">취소</button>
           <button class="btn btn-teal btn-sm" onclick="hrStudentSave()"><i data-lucide="check" style="width:12px;height:12px"></i> 저장</button>
@@ -3302,14 +3316,18 @@ function renderHRMain(){
       <span class="big" style="font-weight:800;font-size:14px">${escapeHtml(activeRoom.name)}</span>
       <span style="color:var(--sl300)">|</span>
       <span style="font-size:12px">배정 <b style="color:var(--teal-dark)">${assignedStu}</b>/<b>${totalStu}</b>명</span>
+      ${(()=>{const stus=S_HR.students.filter(s=>s.고사장===activeRoom.id);const m=stus.filter(s=>s.성별==='남').length;const f=stus.filter(s=>s.성별==='여').length;return `<span style="padding:2px 7px;border-radius:4px;background:#eff6ff;color:#1e40af;font-weight:700;font-size:11px">남 ${m}</span><span style="padding:2px 7px;border-radius:4px;background:#fdf2f8;color:#9d174d;font-weight:700;font-size:11px">여 ${f}</span>`;})()}
       <span style="color:var(--sl300)">|</span>
       <span style="font-size:12px">좌석 <b>${activeSeatCount}</b>석</span>
       ${mappedBans.length?`<span style="color:var(--sl300)">|</span><span style="font-size:11px;color:var(--sl500)">매핑된 반:</span>${mappedBans.map(bn=>{const bg=S_HR.banColorMap[bn]||'#e0e7ff';const tc=(typeof hrTextColorFor==='function')?hrTextColorFor(bg):'#334155';return `<span class="hr-ban-chip" style="padding:2px 7px;border-radius:4px;background:${bg};color:${tc};font-weight:700;font-size:11px">${escapeHtml(bn)}</span>`;}).join('')}`:''}
       ${(()=>{const unmapped=S_HR.students.filter(s=>!s.고사장);if(!unmapped.length)return '';const bans=[...new Set(unmapped.map(s=>s.반).filter(Boolean))].sort();return `<span style="color:var(--sl300)">|</span><button onclick="hrShowUnmappedList()" title="클릭하면 미매핑 학생 목록" style="padding:3px 9px;border:1px solid #dc2626;background:#fef2f2;color:#dc2626;border-radius:5px;font-size:11px;font-weight:700;cursor:pointer">⚠ 미매핑 ${unmapped.length}명 (${bans.length}개 반)</button>`;})()}
       <div style="flex:1"></div>
-      <button class="btn btn-teal btn-sm" onclick="openHRUpload()"${(_hrEditMode||_hrZoneEditMode)?' disabled':''}><i data-lucide="upload"></i> 명단 업로드</button>
+      <!-- 업무 순서: 구역 편집 → 명단 업로드 → 자동 배정 -->
       <button class="btn ${_hrZoneEditMode?'btn-warn':'btn-peri'} btn-sm" onclick="toggleHRZoneEditMode()" title="좌석에 남/여 구역 지정"${_hrEditMode?' disabled':''}><i data-lucide="${_hrZoneEditMode?'x':'palette'}"></i> ${_hrZoneEditMode?'구역 편집 종료':'구역 편집'}</button>
-      <button class="btn btn-ghost btn-sm" onclick="hrAutoAssign()" title="매핑된 반 기준 자동 배정"${(_hrEditMode||_hrZoneEditMode)?' disabled':''}><i data-lucide="sparkles"></i> 자동 배정</button>
+      <button class="btn btn-teal btn-sm" onclick="openHRUpload()"${(_hrEditMode||_hrZoneEditMode)?' disabled':''}><i data-lucide="upload"></i> 명단 업로드</button>
+      <button class="btn btn-sm" onclick="hrAutoAssign()" title="매핑된 반 기준 자동 배정"${(_hrEditMode||_hrZoneEditMode)?' disabled':''} style="background:linear-gradient(135deg,#f59e0b,#f97316);color:#fff;border:none"><i data-lucide="sparkles"></i> 자동 배정</button>
+      <!-- 영역 구분선 -->
+      <span style="display:inline-block;width:1px;height:20px;background:var(--sl300);margin:0 4px"></span>
       <button class="btn btn-ghost btn-sm" onclick="hrResetAssign()" title="학생 배정만 초기화 (명단·좌석 유지)"${(_hrEditMode||_hrZoneEditMode)?' disabled':''} style="color:var(--err)"><i data-lucide="rotate-ccw"></i> 배정 리셋</button>
       <button class="btn btn-ghost btn-sm" onclick="hrPrint()"${(_hrEditMode||_hrZoneEditMode)?' disabled':''}><i data-lucide="printer"></i> 인쇄</button>
       <button class="btn ${_hrEditMode?'btn-warn':'btn-ghost'} btn-sm" onclick="toggleHREditMode()" title="좌석 사용/공백/없음 토글"${_hrZoneEditMode?' disabled':''}><i data-lucide="${_hrEditMode?'x':'layout-grid'}"></i> ${_hrEditMode?'편집 종료':'배열 편집'}</button>
@@ -3531,6 +3549,7 @@ function hrOpenStudentAdd(){
   document.getElementById('hr-stu-ban').value='';
   document.querySelectorAll('input[name="hr-stu-gender"]').forEach(r=>r.checked=(r.value===''));
   document.getElementById('hr-stu-delete-btn').style.display='none';
+  document.getElementById('hr-stu-unassign-btn').style.display='none';
   const info=document.getElementById('hr-stu-info');
   const room=S_HR.rooms.find(r=>r.id===S_HR.activeRoomId);
   info.innerHTML=`신규 학생을 추가합니다. 반 이름이 매핑된 반이면 자동으로 해당 강의실에 배치됩니다.<br>(현재 강의실: <b>${escapeHtml(room?.name||'?')}</b>)`;
@@ -3547,10 +3566,27 @@ function hrOpenStudentEdit(stuIdx){
   document.getElementById('hr-stu-ban').value=s.반||'';
   document.querySelectorAll('input[name="hr-stu-gender"]').forEach(r=>r.checked=(r.value===(s.성별||'')));
   document.getElementById('hr-stu-delete-btn').style.display='inline-flex';
+  // 자리 있는 학생에게만 "미배정으로 빼기" 노출
+  document.getElementById('hr-stu-unassign-btn').style.display=s.자리?'inline-flex':'none';
   const info=document.getElementById('hr-stu-info');
   const roomName=S_HR.rooms.find(r=>r.id===s.고사장)?.name||'(미매핑)';
-  info.innerHTML=`<b>소속 강의실:</b> ${escapeHtml(roomName)} · <b>자리:</b> ${s.자리||'미배정'}${s.자리?`<br>(좌석 변경은 드래그로, 미배정은 사이드바로 드래그)`:''}`;
+  info.innerHTML=`<b>소속 강의실:</b> ${escapeHtml(roomName)} · <b>자리:</b> ${s.자리||'미배정'}${s.자리?`<br>(좌석 변경은 드래그로도 가능)`:''}`;
   openModal('hr-student-edit-modal');
+}
+
+/* 학생 미배정으로 빼기 (좌석에서만 제거, 명단은 유지) */
+async function hrStudentUnassign(){
+  if(_hrEditingStuIdx===null) return;
+  const s=S_HR.students[_hrEditingStuIdx];
+  if(!s || !s.자리) return;
+  s.자리=0;
+  hrMarkDirty();
+  try{
+    await saveHR();
+    closeModal('hr-student-edit-modal');
+    renderHRMain();
+    toast(`"${s.이름}" 미배정으로 빼기 완료`,'ok');
+  }catch(e){toast('저장 실패: '+e.message,'err');}
 }
 
 async function hrStudentSave(){
@@ -4064,19 +4100,79 @@ function hrImportBanNamesFromExam(){
 }
 
 /* ═══ Phase F: 모의고사에서 명단 가져오기 ═══ */
-async function hrImportFromExam(){
-  // 가장 최근 모의고사 선택
-  const exams=[...(S.mainExams||[]),...(S.contentExams||[])].filter(e=>{
-    const key=(S.mainExams.includes(e)?'메인:':'콘텐츠:')+e.name;
-    return S.studentsByExam && S.studentsByExam[key] && S.studentsByExam[key].length;
+/* 모의고사에서 가져오기 — 모달에서 올해 모의고사 중 선택 */
+function hrImportFromExam(){
+  // S.mainExams + S.contentExams 중 올해 것만 (명단 있는 것)
+  const currentYear=new Date().getFullYear();
+  const exams=[...(S.mainExams||[]).map(e=>({...e, _type:'main'})),...(S.contentExams||[]).map(e=>({...e, _type:'content'}))].filter(e=>{
+    const key=(e._type==='main'?'메인:':'콘텐츠:')+e.name;
+    if(!(S.studentsByExam && S.studentsByExam[key] && S.studentsByExam[key].length)) return false;
+    // 올해 데이터만
+    const year=e.date?new Date(e.date).getFullYear():null;
+    return year===currentYear;
   });
-  if(!exams.length){toast('가져올 모의고사 명단이 없습니다','err');return;}
+  if(!exams.length){
+    toast(`${currentYear}년 모의고사 명단이 없습니다`,'err');
+    return;
+  }
   // 날짜순 정렬 (최근 먼저)
   exams.sort((a,b)=>new Date(b.date||0)-new Date(a.date||0));
-  const latest=exams[0];
-  const key=(S.mainExams.includes(latest)?'메인:':'콘텐츠:')+latest.name;
+  // 선택 모달 열기
+  const content=document.getElementById('hr-import-exam-content');
+  if(content){
+    content.innerHTML=`
+      <div style="padding:10px 12px;background:#f0f9ff;border:1px solid #bae6fd;border-radius:7px;font-size:11px;color:#0c4a6e;line-height:1.5;margin-bottom:14px">
+        <b>${currentYear}년 모의고사 ${exams.length}개</b> 중에서 선택하세요.<br>
+        선택한 모의고사의 <b>명단·자리배정·강의실 배열까지 통째로</b> 담임시간으로 복사합니다.
+      </div>
+      <label style="font-size:11px;font-weight:700;color:var(--sl600);display:block;margin-bottom:6px">모의고사 선택</label>
+      <div style="display:grid;gap:5px;margin-bottom:14px;max-height:260px;overflow-y:auto">
+        ${exams.map((e,i)=>{
+          const key=(e._type==='main'?'메인:':'콘텐츠:')+e.name;
+          const stus=S.studentsByExam[key]||[];
+          const seated=stus.filter(s=>s.자리).length;
+          return `<label style="display:flex;align-items:center;gap:8px;padding:9px 12px;border:1.5px solid ${i===0?'var(--teal)':'var(--sl200)'};background:${i===0?'var(--teal-50)':'#fff'};border-radius:7px;cursor:pointer">
+            <input type="radio" name="hr-import-exam" value="${i}" ${i===0?'checked':''}>
+            <div style="flex:1">
+              <div style="font-weight:800;font-size:12px">${escapeHtml(e.name)} <span style="font-size:10px;color:var(--sl500);font-weight:500">(${e._type==='main'?'메인':'콘텐츠'})</span></div>
+              <div style="font-size:10px;color:var(--sl500)">${escapeHtml(e.date||'날짜 없음')} · 명단 ${stus.length}명 · 배정 ${seated}명</div>
+            </div>
+          </label>`;
+        }).join('')}
+      </div>
+      <div style="padding:9px 12px;background:#fef9c3;border:1px solid #fde047;border-radius:7px;font-size:11px;color:#854d0e;line-height:1.5;margin-bottom:12px">
+        ⚠ 기존 <b>담임시간 명단 전체</b>와 <b>강의실 배열(cells)</b>이 선택한 모의고사 기준으로 교체됩니다.<br>
+        반 매핑·공지란은 유지됩니다.
+      </div>
+      <div style="display:flex;gap:6px;justify-content:flex-end">
+        <button class="btn btn-ghost btn-sm" onclick="closeModal('hr-import-exam-modal')">취소</button>
+        <button class="btn btn-teal btn-sm" onclick="hrDoImportFromExam()"><i data-lucide="download" style="width:12px;height:12px"></i> 가져오기</button>
+      </div>
+    `;
+    // 라디오 선택 스타일
+    content.querySelectorAll('input[name="hr-import-exam"]').forEach(inp=>{
+      inp.addEventListener('change',()=>{
+        content.querySelectorAll('label').forEach(l=>{l.style.borderColor='var(--sl200)';l.style.background='#fff';});
+        const lab=inp.closest('label');
+        if(lab){lab.style.borderColor='var(--teal)';lab.style.background='var(--teal-50)';}
+      });
+    });
+    // 선택할 모의고사 임시 저장
+    window._hrImportExams=exams;
+  }
+  closeModal('hr-upload-modal');
+  openModal('hr-import-exam-modal');
+  if(window.lucide) lucide.createIcons();
+}
+
+async function hrDoImportFromExam(){
+  const idx=+document.querySelector('input[name="hr-import-exam"]:checked')?.value;
+  const exams=window._hrImportExams||[];
+  const exam=exams[idx];
+  if(!exam){toast('선택한 모의고사를 찾을 수 없습니다','err');return;}
+  const key=(exam._type==='main'?'메인:':'콘텐츠:')+exam.name;
   const stus=S.studentsByExam[key]||[];
-  if(!confirm(`가장 최근 모의고사 "${latest.name}" 명단 ${stus.length}명을 가져와 담임시간 명단으로 사용하시겠어요?\n(기존 담임시간 명단은 교체됩니다)`)) return;
+  // 명단 + 자리 + 강의실 배열 통째로 복사
   S_HR.students=stus.map((s,i)=>({
     _i:i,
     이름:s.이름||'',
@@ -4084,19 +4180,30 @@ async function hrImportFromExam(){
     반:s.반||'',
     반코드:s.반코드||'',
     성별:s.성별||'',
-    고사장:null,  // 담임시간 매핑 기반으로 재배치
-    자리:0
+    고사장:s.고사장||null,  // 모의고사 강의실 그대로
+    자리:+s.자리||0          // 자리 번호 그대로
   }));
-  // 반 매핑 적용
-  S_HR.students.forEach(s=>{
-    const m=S_HR.groupMappings.find(x=>x.banName===s.반);
-    if(m) s.고사장=m.roomId;
+  // 강의실 cells도 모의고사 그대로 복사 (이름·id는 유지, cells만 갱신)
+  (S.rooms||[]).forEach(examRoom=>{
+    const hrRoom=S_HR.rooms.find(r=>r.id===examRoom.id);
+    if(hrRoom){
+      hrRoom.cells=JSON.parse(JSON.stringify(examRoom.cells||[]));
+      hrRoom.rows=examRoom.rows;
+      hrRoom.cols=examRoom.cols;
+    } else {
+      // 담임시간에 없는 강의실이면 추가
+      S_HR.rooms.push(JSON.parse(JSON.stringify(examRoom)));
+    }
   });
   hrMarkDirty();
-  await saveHR();
-  closeModal('hr-upload-modal');
-  renderHRMain();
-  toast(`${S_HR.students.length}명 가져오기 완료`,'ok');
+  try{
+    await saveHR();
+    closeModal('hr-import-exam-modal');
+    renderHRMain();
+    const seated=S_HR.students.filter(s=>s.자리).length;
+    toast(`✅ "${exam.name}" 명단 ${S_HR.students.length}명 (배정 ${seated}명) + 강의실 배열 복사 완료`,'ok');
+    writeLog('담임시간 모의고사 가져오기',`${exam.name} ${S_HR.students.length}명`);
+  }catch(e){toast('저장 실패: '+e.message,'err');}
 }
 
 /* ═══ 자동 구역 분리 제거됨 (v15) — 구역 편집으로 대체 ═══ */
@@ -4108,12 +4215,13 @@ function hrPrint(){
   openModal('hr-print-modal');
 }
 
-/* 이름 마스킹: 성 + ○ (홍길동 → 홍○○) */
+/* 이름 마스킹: 가운데만 — 모의고사 방식 (홍길동 → 홍○동) */
 function hrMaskName(name){
   if(!name) return '';
   const n=String(name);
   if(n.length<=1) return n;
-  return n[0]+'○'.repeat(n.length-1);
+  if(n.length===2) return n[0]+'○';
+  return n[0]+'○'.repeat(n.length-2)+n[n.length-1];
 }
 
 async function doHRPrint(){
@@ -4150,9 +4258,16 @@ async function doHRPrint(){
       }
     }
     const displayName=stu?(maskName?hrMaskName(stu.이름):stu.이름):'';
-    return `<div style="background:${bg};border:1.5px solid ${bd};padding:4px;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:60px;border-radius:5px">
-      ${showSeatNo?`<div style="font-weight:800;font-size:${mode==='announce'?'18px':'13px'};color:#0f172a">${cell.dn??''}</div>`:''}
-      ${stu && showName?`<div style="font-size:9px;color:#64748b">${escapeHtml(stu.반||'')} · ${escapeHtml(String(stu.학번||''))}</div><div style="font-weight:700;font-size:11px;color:#0f172a">${escapeHtml(displayName)}</div>`:''}
+    // 모의고사 인쇄와 동일한 셀 구성
+    return `<div class="seat" style="background:${bg};border:1.5px solid ${bd};border-radius:5px;display:flex;flex-direction:column;overflow:hidden;min-height:62px">
+      ${showSeatNo?`<div class="top" style="background:#0f172a;color:#fff;font-weight:800;font-size:11px;padding:2px 4px;text-align:left"><span class="seat-no">${cell.dn??''}</span></div>`:''}
+      <div class="body" style="flex:1;padding:3px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px">
+        ${stu && showName?`
+          <div class="identifier" style="font-size:9px;font-weight:700;color:#64748b">${escapeHtml(stu.반||'')}</div>
+          <div class="hak" style="font-size:9px;color:#64748b">학번 ${escapeHtml(String(stu.학번||''))}</div>
+          <div class="name" style="font-weight:800;font-size:12px;color:#0f172a">${escapeHtml(displayName)}</div>
+        `:(stu?'':'<div style="font-size:9px;color:#94a3b8">·</div>')}
+      </div>
     </div>`;
   }).join('');
   const legendHtml=showLegend?`<div style="display:flex;gap:16px;justify-content:center;margin-top:16px;font-size:11px;padding:8px 14px;background:#f8fafc;border-radius:7px">
