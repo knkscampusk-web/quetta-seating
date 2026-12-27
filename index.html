@@ -4237,6 +4237,12 @@ async function hrDoImportFromExam(){
 function hrPrint(){
   const room=S_HR.rooms.find(r=>r.id===S_HR.activeRoomId);
   if(!room){toast('강의실 선택 필요','err');return;}
+  // 체크박스 기본값으로 리셋 (매번 모달 열 때)
+  const maskEl=document.getElementById('hr-print-mask-name');
+  if(maskEl) maskEl.checked=true;  // 마스킹 기본 ON
+  // 인쇄 모드 announce로 리셋
+  const announceRadio=document.querySelector('input[name="hr-print-mode"][value="announce"]');
+  if(announceRadio) announceRadio.checked=true;
   openModal('hr-print-modal');
   // 모드 전환 UX — 라디오 선택 시 섹션/스타일 업데이트
   const updatePrintUI=()=>{
