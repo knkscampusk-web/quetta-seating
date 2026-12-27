@@ -3789,8 +3789,16 @@ async function applyHRAutoZone(){
   if(kind==='gender'){
     const M=studentsInRoom.filter(s=>s.성별==='남').length;
     const F=studentsInRoom.filter(s=>s.성별==='여').length;
-    const mSeats=Math.min(activeCells.length, Math.ceil(M*(1+margin)));
-    assignZones(activeCells, [{key:'M',count:mSeats},{key:'F',count:activeCells.length-mSeats}], dir, 'gender');
+    let mSeats=Math.ceil(M*(1+margin));
+    let fSeats=Math.ceil(F*(1+margin));
+    const total=mSeats+fSeats;
+    if(total>activeCells.length){
+      // 비율에 맞춰 축소
+      mSeats=Math.floor(mSeats*activeCells.length/total);
+      fSeats=activeCells.length-mSeats;
+    }
+    // 남는 좌석은 zone 없이 (미지정)
+    assignZones(activeCells, [{key:'M',count:mSeats},{key:'F',count:fSeats}], dir, 'gender');
   } else if(kind==='ban'){
     const mappedBans=S_HR.groupMappings.filter(m=>m.roomId===room.id);
     const zones=mappedBans.map(m=>{
