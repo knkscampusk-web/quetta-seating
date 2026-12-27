@@ -1849,7 +1849,7 @@ body{
     </div>
     <div class="modal-body">
       <div style="padding:10px 12px;background:#eef2ff;border:1px solid #c7d2fe;border-radius:7px;font-size:11px;color:#4338ca;line-height:1.5;margin-bottom:14px">
-        <b>필수 컬럼:</b> 반 · 이름 · 학번 (권장: 반코드 · 성별)<br>
+        <b>필수 컬럼:</b> 반 · 이름 · 학번 (권장: 성별)<br>
         반이 그룹 매핑돼 있으면 자동으로 해당 강의실에 배치됩니다.
       </div>
       <!-- 양식 다운로드 -->
@@ -3251,11 +3251,13 @@ function renderHRMain(){
       <span style="color:var(--sl300)">|</span>
       <span style="font-size:12px">좌석 <b>${activeSeatCount}</b>석</span>
       ${mappedBans.length?`<span style="color:var(--sl300)">|</span><span style="font-size:11px;color:var(--sl500)">매핑된 반:</span>${mappedBans.map(bn=>{const bg=S_HR.banColorMap[bn]||'#e0e7ff';const tc=(typeof hrTextColorFor==='function')?hrTextColorFor(bg):'#334155';return `<span class="hr-ban-chip" style="padding:2px 7px;border-radius:4px;background:${bg};color:${tc};font-weight:700;font-size:11px">${escapeHtml(bn)}</span>`;}).join('')}`:''}
+      ${(()=>{const unmapped=S_HR.students.filter(s=>!s.고사장);if(!unmapped.length)return '';const bans=[...new Set(unmapped.map(s=>s.반).filter(Boolean))].sort();return `<span style="color:var(--sl300)">|</span><button onclick="hrShowUnmappedList()" title="클릭하면 미매핑 학생 목록" style="padding:3px 9px;border:1px solid #dc2626;background:#fef2f2;color:#dc2626;border-radius:5px;font-size:11px;font-weight:700;cursor:pointer">⚠ 미매핑 ${unmapped.length}명 (${bans.length}개 반)</button>`;})()}
       <div style="flex:1"></div>
       <button class="btn btn-teal btn-sm" onclick="openHRUpload()"${(_hrEditMode||_hrZoneEditMode)?' disabled':''}><i data-lucide="upload"></i> 명단 업로드</button>
       <button class="btn btn-peri btn-sm" onclick="openHRAutoZone()"${(_hrEditMode||_hrZoneEditMode)?' disabled':''}><i data-lucide="users"></i> 자동 구역 분리</button>
       <button class="btn ${_hrZoneEditMode?'btn-warn':'btn-ghost'} btn-sm" onclick="toggleHRZoneEditMode()" title="자동 분리 후 수동 조정"${_hrEditMode?' disabled':''}><i data-lucide="${_hrZoneEditMode?'x':'palette'}"></i> ${_hrZoneEditMode?'구역 편집 종료':'구역 편집'}</button>
       <button class="btn btn-ghost btn-sm" onclick="hrAutoAssign()" title="매핑된 반 기준 자동 배정"${(_hrEditMode||_hrZoneEditMode)?' disabled':''}><i data-lucide="sparkles"></i> 자동 배정</button>
+      <button class="btn btn-ghost btn-sm" onclick="hrResetAssign()" title="학생 배정만 초기화 (명단·좌석 유지)"${(_hrEditMode||_hrZoneEditMode)?' disabled':''} style="color:var(--err)"><i data-lucide="rotate-ccw"></i> 배정 리셋</button>
       <button class="btn btn-ghost btn-sm" onclick="hrPrint()"${(_hrEditMode||_hrZoneEditMode)?' disabled':''}><i data-lucide="printer"></i> 인쇄</button>
       <button class="btn ${_hrEditMode?'btn-warn':'btn-ghost'} btn-sm" onclick="toggleHREditMode()" title="좌석 사용/공백/없음 토글"${_hrZoneEditMode?' disabled':''}><i data-lucide="${_hrEditMode?'x':'layout-grid'}"></i> ${_hrEditMode?'편집 종료':'배열 편집'}</button>
       ${_hrEditMode?`<button class="btn btn-teal btn-sm" onclick="hrEditSaveLayout()"><i data-lucide="save"></i> 배열 저장${_hrEditDirty?' <span style="display:inline-block;width:6px;height:6px;border-radius:50%;background:#fff;margin-left:3px"></span>':''}</button>`:''}
@@ -3346,7 +3348,9 @@ function renderHRSeats(room){
     `:'<div style="color:var(--sl400);font-size:10px">·</div>';
     // 편집 모드에선 drag/drop/일반 클릭 비활성화
     const defaultEvt=(!inEdit&&!inZoneEdit)?`onclick="hrSeatClick('${key}', event)" ondragover="event.preventDefault()" ondrop="hrSeatDrop(event, '${key}')"`:'';
-    return `<div class="seat" ${styleAttr} ${defaultEvt} ${editEvt} ${zoneEvt} data-cell="${key}">
+    // 학생이 있는 좌석은 드래그 가능 (편집 모드 아닐 때만)
+    const dragAttr=(stu && !inEdit && !inZoneEdit)?`draggable="true" ondragstart="hrSeatDragStart(event,'${key}')"`:'';
+    return `<div class="seat" ${styleAttr} ${defaultEvt} ${editEvt} ${zoneEvt} ${dragAttr} data-cell="${key}">
       <div class="top"><div class="seat-no">${cell.dn??''}</div></div>
       <div class="body" style="padding:2px;text-align:center">${bodyContent}</div>
     </div>`;
@@ -3372,7 +3376,7 @@ function renderHRUnassignedSidebar(activeRoom){
       </div>
     </div>`;
   }).join('')||'<div class="sb-empty" style="padding:20px;text-align:center;font-size:11px;color:var(--sl400)"><i data-lucide="check-circle" style="width:16px;height:16px;color:#22c55e;display:block;margin:0 auto 4px"></i>미배정 없음</div>';
-  return `<aside class="unassigned-sidebar" style="width:240px;flex-shrink:0;background:#fff;border-radius:9px;border:1px solid var(--sl200);box-shadow:var(--shadow-sm);position:sticky;top:8px;max-height:calc(100vh - 100px);display:flex;flex-direction:column;overflow:hidden">
+  return `<aside class="unassigned-sidebar" ondragover="event.preventDefault()" ondrop="hrSidebarDrop(event)" style="width:240px;flex-shrink:0;background:#fff;border-radius:9px;border:1px solid var(--sl200);box-shadow:var(--shadow-sm);position:sticky;top:8px;max-height:calc(100vh - 100px);display:flex;flex-direction:column;overflow:hidden">
     <div class="sb-hd" style="padding:10px 12px;background:linear-gradient(135deg,#fef3c7,#fef08a);display:flex;align-items:center;gap:6px;border-bottom:1px solid #fde68a">
       <i data-lucide="inbox" style="width:13px;height:13px;color:#78350f"></i>
       <h4 style="font-size:13px;font-weight:800;color:#78350f;flex:1;margin:0">${escapeHtml(activeRoom.name)} 미배정</h4>
@@ -3455,11 +3459,27 @@ function hrSeatMouseEnter(cellKey,e){
 function hrSeatMouseUp(){ _hrZonePainting=false; }
 window.addEventListener('mouseup', hrSeatMouseUp);
 
+/* 좌석에 배정된 학생 드래그 시작 */
+function hrSeatDragStart(e, cellKey){
+  // 편집 모드에서는 드래그 금지 (편집 모드가 좌석 클릭을 쓰므로)
+  if(_hrEditMode || _hrZoneEditMode){ e.preventDefault(); return; }
+  const [r,c]=cellKey.split('_').map(Number);
+  const room=S_HR.rooms.find(rm=>rm.id===S_HR.activeRoomId);
+  if(!room){ e.preventDefault(); return; }
+  const cell=room.cells.find(x=>x.r===r && x.c===c);
+  if(!cell || cell.state!=='active'){ e.preventDefault(); return; }
+  const stu=S_HR.students.find(s=>s.고사장===room.id && +s.자리===cell.n);
+  if(!stu){ e.preventDefault(); return; }  // 빈 좌석은 드래그 불가
+  e.dataTransfer.setData('text/plain','hr:seat:'+stu._i);
+  e.dataTransfer.effectAllowed='move';
+}
+
 function hrSeatDrop(e, cellKey){
   e.preventDefault();
   const data=e.dataTransfer.getData('text/plain')||'';
-  if(!data.startsWith('hr:sb:')) return;
-  const stuIdx=parseInt(data.slice(6),10);
+  if(!data.startsWith('hr:sb:') && !data.startsWith('hr:seat:')) return;
+  const isFromSeat=data.startsWith('hr:seat:');
+  const stuIdx=parseInt(isFromSeat?data.slice(8):data.slice(6),10);
   const stu=S_HR.students[stuIdx];
   if(!stu) return;
   const [r,c]=cellKey.split('_').map(Number);
@@ -3467,12 +3487,10 @@ function hrSeatDrop(e, cellKey){
   if(!room) return;
   const cell=room.cells.find(x=>x.r===r && x.c===c);
   if(!cell || cell.state!=='active') return;
-  // 이 자리에 다른 학생 있으면 경고
+  // 같은 자리에 드롭했으면 아무것도 안 함
+  if(isFromSeat && stu.자리===cell.n && stu.고사장===room.id) return;
+  // 이 자리에 다른 학생 있는지
   const other=S_HR.students.find(s=>s.고사장===room.id && +s.자리===cell.n);
-  if(other){
-    if(!confirm(`이 자리에 "${other.이름}"이 배정돼 있습니다. 미배정으로 돌리고 이 학생을 배치할까요?`)) return;
-    other.자리=0;
-  }
   // 성별 구역 체크 (있으면)
   if(cell.gender==='M' && stu.성별==='여'){
     if(!confirm(`이 좌석은 남자 구역입니다. ${stu.이름}(${stu.성별}) 학생을 배치할까요?`)) return;
@@ -3480,8 +3498,42 @@ function hrSeatDrop(e, cellKey){
   if(cell.gender==='F' && stu.성별==='남'){
     if(!confirm(`이 좌석은 여자 구역입니다. ${stu.이름}(${stu.성별}) 학생을 배치할까요?`)) return;
   }
-  stu.자리=cell.n;
-  stu.고사장=room.id;
+  if(other){
+    if(isFromSeat){
+      // 좌석→좌석: SWAP (자리 바꿔치기)
+      const stuFromSeat=stu.자리;
+      const stuFromRoom=stu.고사장;
+      // other는 이 자리(cell.n)에 있었음 → stu가 있던 자리로
+      other.자리=stuFromSeat;
+      other.고사장=stuFromRoom;
+      stu.자리=cell.n;
+      stu.고사장=room.id;
+    } else {
+      // 사이드바→좌석: 기존 학생을 미배정으로
+      if(!confirm(`이 자리에 "${other.이름}"이 배정돼 있습니다. 미배정으로 돌리고 이 학생을 배치할까요?`)) return;
+      other.자리=0;
+      stu.자리=cell.n;
+      stu.고사장=room.id;
+    }
+  } else {
+    // 빈 자리 → 그냥 이동
+    stu.자리=cell.n;
+    stu.고사장=room.id;
+  }
+  hrMarkDirty();
+  saveHR();
+  renderHRMain();
+}
+
+/* 좌석에서 사이드바로 드래그: 배정 해제 */
+function hrSidebarDrop(e){
+  e.preventDefault();
+  const data=e.dataTransfer.getData('text/plain')||'';
+  if(!data.startsWith('hr:seat:')) return;
+  const stuIdx=parseInt(data.slice(8),10);
+  const stu=S_HR.students[stuIdx];
+  if(!stu) return;
+  stu.자리=0;
   hrMarkDirty();
   saveHR();
   renderHRMain();
@@ -3538,7 +3590,27 @@ async function hrFileUpload(input){
     await saveHR();
     closeModal('hr-upload-modal');
     renderHRMain();
-    toast(`${newStudents.length}명 업로드 완료`,'ok');
+    // 업로드 결과 요약
+    const byRoom={};
+    let unmappedCount=0;
+    const unmappedBans=new Set();
+    newStudents.forEach(s=>{
+      if(!s.고사장){
+        unmappedCount++;
+        if(s.반) unmappedBans.add(s.반);
+      } else {
+        const rn=S_HR.rooms.find(r=>r.id===s.고사장)?.name||'?';
+        byRoom[rn]=(byRoom[rn]||0)+1;
+      }
+    });
+    const summary=Object.entries(byRoom).sort((a,b)=>a[0].localeCompare(b[0],'ko',{numeric:true})).map(([n,c])=>`• ${n}: ${c}명`).join('\n');
+    if(unmappedCount>0){
+      // 미매핑 있으면 alert로 강조
+      const unmappedList=[...unmappedBans].sort().join(', ');
+      alert(`✅ ${newStudents.length}명 업로드 완료\n\n[강의실별 분배]\n${summary||'(없음)'}\n\n⚠ 미매핑 ${unmappedCount}명 (반: ${unmappedList})\n→ "반 매핑"에서 반을 추가하거나, 드래그로 수동 배치하세요.\n\n미매핑 학생은 각 강의실 우측 "미배정" 사이드바에는 안 보이고, "관리자 메뉴 > 담임시간 명단 리셋" 또는 반 매핑 추가 후 재업로드로 처리할 수 있습니다.`);
+    } else {
+      toast(`✅ ${newStudents.length}명 업로드 완료 (${Object.keys(byRoom).length}개 강의실)`,'ok');
+    }
     input.value='';
   }catch(e){
     toast('업로드 실패: '+e.message,'err');
@@ -4098,7 +4170,7 @@ async function applyHRAutoZone(){
       mSeats=Math.floor(mSeats*activeCells.length/total);
       fSeats=activeCells.length-mSeats;
     }
-    // 수동 입력 모드 + vertical/horizontal: 남/여 경계를 완전한 열/행 단위로 올림
+    // 수동 입력 모드 + vertical/horizontal: 남/여 모두 완전한 열/행 단위로 할당, 나머지 미지정
     if(source==='manual' && (dir==='vertical' || dir==='horizontal')){
       // 각 열(혹은 행)의 활성 좌석 수 계산
       const bucket={};  // {colIdx or rowIdx: 활성 좌석 수}
@@ -4107,18 +4179,24 @@ async function applyHRAutoZone(){
         bucket[k]=(bucket[k]||0)+1;
       });
       const bucketKeys=Object.keys(bucket).map(Number).sort((a,b)=>a-b);
-      // 남자 좌석을 완전한 열/행 단위로 올림
-      let accumM=0;
-      let mBucketCount=0;
-      for(const k of bucketKeys){
-        if(accumM>=mSeats) break;
-        accumM+=bucket[k];
-        mBucketCount++;
+      // 남자: 요청 좌석 수 채워질 때까지 열/행 단위로 올림
+      let accumM=0, mUsed=0;
+      for(let i=0; i<bucketKeys.length && accumM<mSeats; i++){
+        accumM+=bucket[bucketKeys[i]];
+        mUsed++;
+      }
+      // 여자: 남자 다음 열/행부터 채움
+      let accumF=0;
+      for(let i=mUsed; i<bucketKeys.length && accumF<fSeats; i++){
+        accumF+=bucket[bucketKeys[i]];
       }
       mSeats=accumM;
-      fSeats=activeCells.length-mSeats;
-      // 활성 좌석이 매우 비균등이면 F가 음수가 될 수 있음 - 보정
-      if(fSeats<0){fSeats=0; mSeats=activeCells.length;}
+      fSeats=accumF;
+      // 요청 좌석이 활성 좌석 초과하면 보정
+      if(mSeats+fSeats>activeCells.length){
+        fSeats=Math.max(0, activeCells.length-mSeats);
+      }
+      // 나머지 열은 assignZones가 할당 안 함 (zone count 합이 cells 수보다 작으면 뒤쪽 cell은 미지정)
     }
     // 남는 좌석은 zone 없이 (미지정)
     assignZones(activeCells, [{key:'M',count:mSeats},{key:'F',count:fSeats}], dir, 'gender');
@@ -4603,6 +4681,44 @@ function toggleHRZoneEditMode(){
 function hrSetZonePaint(v){
   _hrZonePaint=v;
   renderHRMain();
+}
+/* 미매핑 학생 목록 보기 (반 매핑 없어서 어느 강의실에도 안 속한 학생들) */
+function hrShowUnmappedList(){
+  const unmapped=S_HR.students.filter(s=>!s.고사장);
+  if(!unmapped.length){toast('미매핑 학생이 없습니다','');return;}
+  const byBan={};
+  unmapped.forEach(s=>{const b=s.반||'(반 없음)';if(!byBan[b])byBan[b]=[];byBan[b].push(s);});
+  const bans=Object.keys(byBan).sort();
+  const total=unmapped.length;
+  const msg=`⚠ 반 매핑에 없어서 강의실에 배치되지 않은 학생 ${total}명\n\n`+
+    bans.map(b=>`[${b}] ${byBan[b].length}명\n  ${byBan[b].slice(0,5).map(s=>s.이름).join(', ')}${byBan[b].length>5?` 외 ${byBan[b].length-5}명`:''}`).join('\n\n')+
+    `\n\n해결 방법:\n1. 관리자 메뉴 > 반 매핑에서 해당 반을 강의실에 연결 후 명단 재업로드\n2. 또는 수동으로 각 학생을 강의실에 드래그 배치 (현재는 어느 사이드바에도 안 보임)`;
+  alert(msg);
+}
+/* 학생 배정 리셋 — 이 강의실만 or 전체 담임시간 (담임도 가능) */
+async function hrResetAssign(){
+  const room=S_HR.rooms.find(r=>r.id===S_HR.activeRoomId);
+  if(!room){toast('강의실 선택 필요','err');return;}
+  const assignedHere=S_HR.students.filter(s=>s.고사장===room.id && s.자리).length;
+  const assignedAll=S_HR.students.filter(s=>s.자리).length;
+  if(!assignedAll){toast('배정된 학생이 없습니다','');return;}
+  // 범위 선택 다이얼로그
+  const scope=prompt(`학생 배정만 초기화합니다 (명단·좌석은 그대로 유지).\n\n범위를 선택하세요:\n\n  1: 이 강의실만 (${room.name} ${assignedHere}명)\n  2: 전체 담임시간 (${assignedAll}명)\n\n1 또는 2를 입력하고 확인:`,'1');
+  if(scope!=='1' && scope!=='2') return;
+  const targets=scope==='1'
+    ? S_HR.students.filter(s=>s.고사장===room.id && s.자리)
+    : S_HR.students.filter(s=>s.자리);
+  if(!targets.length){toast('리셋할 학생이 없습니다','');return;}
+  const label=scope==='1'?`${room.name}의 ${targets.length}명`:`전체 담임시간 ${targets.length}명`;
+  if(!confirm(`⚠ ${label}의 좌석 배정을 모두 초기화합니다.\n학생은 미배정 상태가 되고 명단은 그대로 유지됩니다.\n\n계속할까요?`)) return;
+  targets.forEach(s=>{s.자리=0;});
+  hrMarkDirty();
+  try{
+    await saveHR();
+    renderHRMain();
+    toast(`🧹 ${targets.length}명 배정 초기화`,'ok');
+    writeLog('담임시간 배정 리셋',`${label}`);
+  }catch(e){toast('저장 실패: '+e.message,'err');}
 }
 /* 이 강의실의 모든 구역 초기화 (담임도 가능) */
 async function hrResetAllZones(){
@@ -6018,22 +6134,22 @@ function renderBuPrevMode(){
 function downloadHRTemplate(){
   const wb=XLSX.utils.book_new();
   const rows=[
-    ['반','학번','이름','성별','반코드'],
-    ['R1','1','홍길동','남','71'],
-    ['R1','2','김영희','여','71'],
-    ['E1','3','박철수','남','72'],
-    ['E2','4','이지은','여','72'],
-    ['2-1K','5','최민수','남','75'],
+    ['반','학번','이름','성별'],
+    ['R1','1','홍길동','남'],
+    ['R1','2','김영희','여'],
+    ['E1','3','박철수','남'],
+    ['E2','4','이지은','여'],
+    ['2-1K','5','최민수','남'],
   ];
   const ws=XLSX.utils.aoa_to_sheet(rows);
-  ws['!cols']=[{wch:10},{wch:8},{wch:12},{wch:8},{wch:10}];
+  ws['!cols']=[{wch:10},{wch:8},{wch:12},{wch:8}];
   XLSX.utils.book_append_sheet(wb,ws,'담임시간명단');
   // 안내 시트
   const guide=[
     ['담임시간 명단 업로드 양식 안내'],
     [],
     ['[필수 컬럼]'],
-    ['반, 학번, 이름 (성별·반코드는 선택이지만 권장)'],
+    ['반, 학번, 이름 (성별은 선택이지만 권장)'],
     [],
     ['[자동 분배 방식]'],
     ['- "반" 이름이 "반 그룹 매핑"에 등록돼 있으면 해당 강의실로 자동 배치됩니다'],
