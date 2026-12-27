@@ -1813,6 +1813,158 @@ body{
   </div>
 </div>
 
+<!-- ═══ Phase C~F: 담임시간 전용 모달들 ═══ -->
+
+<!-- 담임시간 명단 업로드 -->
+<div class="overlay" id="hr-upload-modal">
+  <div class="modal" style="width:95vw;max-width:560px">
+    <div class="modal-hd">
+      <h3>📋 담임시간 명단 업로드</h3>
+      <button class="icon-btn" onclick="closeModal('hr-upload-modal')" style="margin-left:auto"><i data-lucide="x"></i></button>
+    </div>
+    <div class="modal-body">
+      <div style="padding:10px 12px;background:#eef2ff;border:1px solid #c7d2fe;border-radius:7px;font-size:11px;color:#4338ca;line-height:1.5;margin-bottom:14px">
+        <b>필수 컬럼:</b> 반 · 이름 · 학번 (권장: 반코드 · 성별)<br>
+        반이 그룹 매핑돼 있으면 자동으로 해당 강의실에 배치됩니다.
+      </div>
+      <div style="margin-bottom:12px">
+        <label style="font-size:11px;font-weight:700;color:var(--sl600);margin-bottom:6px;display:block">업로드 범위</label>
+        <label style="display:flex;align-items:center;gap:6px;padding:8px 10px;border:1px solid var(--sl200);border-radius:6px;margin-bottom:5px;cursor:pointer">
+          <input type="radio" name="hr-upload-mode" value="all" checked>
+          <span style="font-size:12px"><b>전체 교체</b> — 명단 전체를 새로 받음 (반 매핑 기반 자동 분배)</span>
+        </label>
+        <label style="display:flex;align-items:center;gap:6px;padding:8px 10px;border:1px solid var(--sl200);border-radius:6px;cursor:pointer">
+          <input type="radio" name="hr-upload-mode" value="room">
+          <span style="font-size:12px"><b>이 강의실만</b> — 현재 강의실 명단만 교체 (반 매핑 무시)</span>
+        </label>
+      </div>
+      <!-- 파일 업로드 -->
+      <label style="display:block;border:2px dashed var(--sl300);border-radius:10px;padding:30px;text-align:center;cursor:pointer;background:var(--sl50)">
+        <i data-lucide="file-spreadsheet" style="width:36px;height:36px;color:var(--sl400);display:block;margin:0 auto 8px"></i>
+        <div style="font-weight:700;color:var(--sl600)">클릭하여 파일 선택</div>
+        <div style="font-size:10px;color:var(--sl400);margin-top:4px">.xlsx / .xls</div>
+        <input type="file" accept=".xlsx,.xls" onchange="hrFileUpload(this)" style="display:none">
+      </label>
+      <!-- 모의고사 명단 가져오기 -->
+      <div style="margin-top:14px;padding:10px 12px;border:1px dashed var(--teal);background:var(--teal-50);border-radius:7px;display:flex;align-items:center;gap:10px">
+        <i data-lucide="download" style="width:16px;height:16px;color:var(--teal-dark);flex-shrink:0"></i>
+        <div style="flex:1;font-size:11px;color:var(--teal-dark);line-height:1.5">
+          <b>모의고사 명단에서 가져오기</b><br>가장 최근 모의고사의 명단을 담임시간으로 복사합니다.
+        </div>
+        <button class="btn btn-ghost btn-sm" style="flex-shrink:0" onclick="hrImportFromExam()"><i data-lucide="file-text" style="width:11px;height:11px"></i> 가져오기</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 담임시간 그룹 매핑 모달 -->
+<div class="overlay" id="hr-group-mapping-modal">
+  <div class="modal" style="width:95vw;max-width:720px;max-height:85vh">
+    <div class="modal-hd">
+      <h3>👥 담임시간 반 그룹 매핑</h3>
+      <button class="icon-btn" onclick="closeModal('hr-group-mapping-modal')" style="margin-left:auto"><i data-lucide="x"></i></button>
+    </div>
+    <div class="modal-body" id="hr-group-mapping-content" style="max-height:60vh;overflow-y:auto"></div>
+  </div>
+</div>
+
+<!-- 담임시간 자동 구역 분리 -->
+<div class="overlay" id="hr-auto-zone-modal">
+  <div class="modal" style="width:95vw;max-width:640px;max-height:85vh">
+    <div class="modal-hd">
+      <h3>🎨 자동 구역 분리</h3>
+      <button class="icon-btn" onclick="closeModal('hr-auto-zone-modal')" style="margin-left:auto"><i data-lucide="x"></i></button>
+    </div>
+    <div class="modal-body" id="hr-auto-zone-content" style="max-height:65vh;overflow-y:auto"></div>
+  </div>
+</div>
+
+<!-- 담임시간 강의실 관리 -->
+<div class="overlay" id="hr-room-manage-modal">
+  <div class="modal" style="width:95vw;max-width:620px;max-height:85vh">
+    <div class="modal-hd">
+      <h3>🏫 담임시간 강의실 관리</h3>
+      <button class="icon-btn" onclick="closeModal('hr-room-manage-modal')" style="margin-left:auto"><i data-lucide="x"></i></button>
+    </div>
+    <div class="modal-body" id="hr-room-manage-content"></div>
+  </div>
+</div>
+
+<!-- 담임시간 인쇄 옵션 -->
+<div class="overlay" id="hr-print-modal">
+  <div class="modal" style="width:95vw;max-width:460px">
+    <div class="modal-hd">
+      <h3>🖨 인쇄 옵션</h3>
+      <button class="icon-btn" onclick="closeModal('hr-print-modal')" style="margin-left:auto"><i data-lucide="x"></i></button>
+    </div>
+    <div class="modal-body">
+      <div style="margin-bottom:14px">
+        <label style="font-size:11px;font-weight:700;color:var(--sl600);display:block;margin-bottom:5px">인쇄 모드</label>
+        <label style="display:flex;align-items:center;gap:6px;padding:9px 10px;border:1.5px solid var(--sl200);border-radius:6px;margin-bottom:5px;cursor:pointer;background:var(--teal-50);border-color:var(--teal)">
+          <input type="radio" name="hr-print-mode" value="announce" checked>
+          <span style="font-size:12px"><b>학생 공지용</b> — 큰 좌석번호 + 구역 색상 (자리 안내)</span>
+        </label>
+        <label style="display:flex;align-items:center;gap:6px;padding:9px 10px;border:1.5px solid var(--sl200);border-radius:6px;cursor:pointer">
+          <input type="radio" name="hr-print-mode" value="check">
+          <span style="font-size:12px"><b>담임 확인용</b> — 좌석번호 + 학생명 + 구역 색상</span>
+        </label>
+      </div>
+      <div>
+        <label style="font-size:11px;font-weight:700;color:var(--sl600);display:block;margin-bottom:5px">세부 옵션</label>
+        <label style="display:flex;align-items:center;gap:6px;padding:4px 0;font-size:12px"><input type="checkbox" id="hr-print-zone-color" checked> 구역 색상 표시 (남/여/반 색)</label>
+        <label style="display:flex;align-items:center;gap:6px;padding:4px 0;font-size:12px"><input type="checkbox" id="hr-print-seat-no" checked> 좌석 번호 표시</label>
+        <label style="display:flex;align-items:center;gap:6px;padding:4px 0;font-size:12px"><input type="checkbox" id="hr-print-name" checked> 학생명 표시 (확인용 전용)</label>
+        <label style="display:flex;align-items:center;gap:6px;padding:4px 0;font-size:12px"><input type="checkbox" id="hr-print-notice" checked> "자유 착석" 안내문 (공지용)</label>
+        <label style="display:flex;align-items:center;gap:6px;padding:4px 0;font-size:12px"><input type="checkbox" id="hr-print-legend" checked> 범례 (하단)</label>
+      </div>
+    </div>
+    <div style="padding:12px 18px;border-top:1px solid var(--sl200);display:flex;gap:6px;justify-content:flex-end">
+      <button class="btn btn-ghost btn-sm" onclick="closeModal('hr-print-modal')">취소</button>
+      <button class="btn btn-teal btn-sm" onclick="doHRPrint()"><i data-lucide="printer" style="width:12px;height:12px"></i> 인쇄</button>
+    </div>
+  </div>
+</div>
+
+<!-- 담임시간 스냅샷 저장 -->
+<div class="overlay" id="hr-snap-save-modal">
+  <div class="modal" style="width:95vw;max-width:460px">
+    <div class="modal-hd">
+      <h3>📸 담임시간 배치 저장</h3>
+      <button class="icon-btn" onclick="closeModal('hr-snap-save-modal')" style="margin-left:auto"><i data-lucide="x"></i></button>
+    </div>
+    <div class="modal-body">
+      <label style="font-size:11px;font-weight:700;color:var(--sl600);display:block;margin-bottom:5px">배치 이름</label>
+      <input type="text" id="hr-snap-name-input" placeholder="예: 12월 1주차 배치" style="width:100%;padding:8px 10px;border:1px solid var(--sl200);border-radius:6px;font-family:inherit;font-weight:600">
+    </div>
+    <div style="padding:12px 18px;border-top:1px solid var(--sl200);display:flex;gap:6px;justify-content:flex-end">
+      <button class="btn btn-ghost btn-sm" onclick="closeModal('hr-snap-save-modal')">취소</button>
+      <button class="btn btn-teal btn-sm" onclick="doHRSnapSave()"><i data-lucide="camera" style="width:12px;height:12px"></i> 저장</button>
+    </div>
+  </div>
+</div>
+
+<!-- 담임시간 지난 배치 -->
+<div class="overlay" id="hr-snap-list-modal">
+  <div class="modal" style="width:95vw;max-width:720px;max-height:85vh">
+    <div class="modal-hd">
+      <h3>🗂 담임시간 지난 배치</h3>
+      <button class="icon-btn" onclick="closeModal('hr-snap-list-modal')" style="margin-left:auto"><i data-lucide="x"></i></button>
+    </div>
+    <div class="modal-body" id="hr-snap-list-content" style="max-height:65vh;overflow-y:auto"></div>
+  </div>
+</div>
+
+<!-- 담임시간 배열 편집 — 모의고사에서 가져오기 -->
+<div class="overlay" id="hr-import-layout-modal">
+  <div class="modal" style="width:95vw;max-width:700px;max-height:85vh">
+    <div class="modal-hd">
+      <h3>📝 모의고사 배열 가져오기</h3>
+      <button class="icon-btn" onclick="closeModal('hr-import-layout-modal')" style="margin-left:auto"><i data-lucide="x"></i></button>
+    </div>
+    <div class="modal-body" id="hr-import-layout-content" style="max-height:65vh;overflow-y:auto"></div>
+  </div>
+</div>
+
 <!-- ═══ 담임용 마감 임박 안내 ═══ -->
 <div class="overlay" id="deadline-reminder-modal">
   <div class="modal" style="width:95vw;max-width:460px">
@@ -2652,6 +2804,9 @@ const V2_STATE=db.collection('quetta_v2').doc('state');
 const V2_SNAPSHOTS=db.collection('quetta_v2_snapshots');
 const USERS=db.collection('quetta_users');
 const LOGS=db.collection('quetta_logs');
+// 담임시간 전용 (Phase B)
+const HR_STATE=db.collection('quetta_homeroom').doc('state');
+const HR_SNAPSHOTS=db.collection('quetta_homeroom_snapshots');
 const V1_STATE=db.collection('quetta').doc('state');
 const V1_SNAPSHOTS=db.collection('quetta_snapshots');
 
@@ -2710,6 +2865,18 @@ let S={
   idModeStudent:'banname',
   idModeProctor:'banname'
 };
+
+/* ═══ Phase B: 담임시간 전역 상태 ═══ */
+let S_HR={
+  version:1,
+  rooms:[],  // 담임시간 전용 강의실 [{id, name, rows, cols, cells, layouts}]
+  students:[],  // 담임시간 명단 [{_i, 이름, 학번, 반, 반코드, 성별, 고사장, 자리}]
+  groupMappings:[],  // 반-강의실 매핑 [{banName, roomId, color}]
+  banColorMap:{},  // 반별 색상 {banName: color}
+  activeRoomId:null,
+  notice:{student:''},  // 담임시간 공지 (학생용 하나만)
+};
+let _hrDirty=false;  // 담임시간 변경 플래그
 
 // 현재 모의고사의 공지 가져오기/세팅
 function getCurrentNotice(){
@@ -2880,6 +3047,66 @@ async function sendJandi(title,body,color='#0d9488'){
       body:JSON.stringify({body:title,connectColor:color,connectInfo:[{title:body}]})});
   }catch(e){console.error('jandi fail',e);}
 }
+/* ═══ Phase B: 담임시간 저장/로드 ═══ */
+async function saveHR(){
+  try{
+    const toSave={
+      version:S_HR.version,
+      rooms:S_HR.rooms,
+      students:S_HR.students,
+      groupMappings:S_HR.groupMappings||[],
+      banColorMap:S_HR.banColorMap||{},
+      activeRoomId:S_HR.activeRoomId,
+      notice:S_HR.notice||{student:''},
+      lastSavedAt:Date.now(),
+      lastSavedBy:_currentUser?.email||''
+    };
+    await HR_STATE.set(toSave);
+    _hrDirty=false;
+  }catch(e){console.error('[saveHR]',e); toast('담임시간 저장 실패: '+e.message,'err'); throw e;}
+}
+
+async function loadHR(){
+  try{
+    const snap=await HR_STATE.get();
+    if(!snap.exists){
+      // 초기화 — 기본 강의실 1개
+      S_HR.rooms=[makeHRRoomDefault('교실 A')];
+      S_HR.students=[];
+      S_HR.groupMappings=[];
+      S_HR.banColorMap={};
+      S_HR.activeRoomId=S_HR.rooms[0].id;
+      S_HR.notice={student:''};
+      await saveHR();
+      return;
+    }
+    const d=snap.data();
+    S_HR.rooms=d.rooms||[makeHRRoomDefault('교실 A')];
+    S_HR.students=d.students||[];
+    S_HR.groupMappings=d.groupMappings||[];
+    S_HR.banColorMap=d.banColorMap||{};
+    S_HR.activeRoomId=d.activeRoomId||S_HR.rooms[0]?.id||null;
+    S_HR.notice=d.notice||{student:''};
+    // _i 재할당 (안전장치)
+    S_HR.students.forEach((s,i)=>{s._i=i;});
+  }catch(e){console.error('[loadHR]',e); toast('담임시간 로드 실패: '+e.message,'err');}
+}
+
+function makeHRRoomDefault(name){
+  const rows=5, cols=6;
+  const cells=[];
+  let n=1;
+  for(let r=0;r<rows;r++){
+    for(let c=0;c<cols;c++){
+      cells.push({r,c,state:'active',n,dn:n});
+      n++;
+    }
+  }
+  return {id:'hr_'+Date.now()+'_'+Math.random().toString(36).slice(2,6), name, rows, cols, cells, layouts:[]};
+}
+
+function hrMarkDirty(){_hrDirty=true;}
+
 async function saveV2(){
   try{
     // students는 computed property라 ...S에 안 들어감. studentsByExam만 저장됨.
@@ -2928,42 +3155,1021 @@ function doLogout(){
   auth.signOut().then(()=>location.reload());
 }
 
-/* ═══ 담임시간 모드 플레이스홀더 (Phase A — 뼈대만) ═══ */
+/* ═══ 담임시간 모드 메인 (Phase C) ═══ */
 async function showHomeroomPlaceholder(){
   showScreen('main');
-  // content 영역을 플레이스홀더로 교체
   const content=document.getElementById('content');
   if(!content) return;
-  // 상단 공지 스트립, 탭 등도 숨김
+  // 모의고사 UI 숨김
+  const hideIfExist=(id)=>{const el=document.getElementById(id); if(el) el.style.display='none';};
   const noticeStrip=document.getElementById('notice-strip-content')?.closest('.notice-strip');
   if(noticeStrip) noticeStrip.style.display='none';
-  // 좌측 "현재 모의고사" 영역/모의고사 바도 숨김 처리
-  const examBar=document.getElementById('exam-bar');
-  if(examBar) examBar.style.display='none';
-  const examTypeToggle=document.getElementById('exam-type-toggle');
-  if(examTypeToggle) examTypeToggle.style.display='none';
-  // 강의실 바도 숨김
-  const roomBar=document.getElementById('room-bar');
-  if(roomBar) roomBar.style.display='none';
+  hideIfExist('exam-bar');
+  hideIfExist('exam-type-toggle');
+  hideIfExist('room-bar');
+  // 모의고사 전용 상단 액션 버튼들도 숨김
+  ['bulk-upload-btn','roster-download-btn','current-snap-save-btn','snap-list-btn'].forEach(hideIfExist);
+  // 학생 검색 창은 유지 (검색은 공통)
+  // 데이터 로드
+  content.innerHTML=`<div style="padding:40px;text-align:center;color:var(--sl400)"><i data-lucide="loader-2" style="width:24px;height:24px;animation:spin 1s linear infinite"></i><br>담임시간 데이터 로드 중...</div>`;
+  if(window.lucide) lucide.createIcons();
+  await loadHR();
+  renderModeSwitchButton();
+  renderHRMain();
+}
 
+/* 담임시간 메인 UI 렌더 */
+function renderHRMain(){
+  const content=document.getElementById('content');
+  if(!content) return;
+  const rooms=S_HR.rooms||[];
+  if(!rooms.length){
+    content.innerHTML=`<div class="hr-placeholder"><div class="hr-icon"><i data-lucide="alert-circle" style="width:36px;height:36px"></i></div><h2>강의실이 없습니다</h2><p>관리자 메뉴에서 강의실을 추가하세요.</p><button class="btn btn-peri" onclick="openHRRoomManage()"><i data-lucide="building-2"></i> 강의실 관리</button></div>`;
+    if(window.lucide) lucide.createIcons();
+    return;
+  }
+  if(!S_HR.activeRoomId || !rooms.find(r=>r.id===S_HR.activeRoomId)){
+    S_HR.activeRoomId=rooms[0].id;
+  }
+  const activeRoom=rooms.find(r=>r.id===S_HR.activeRoomId);
+  const roomTabsHtml=rooms.map(r=>{
+    const occupants=S_HR.students.filter(s=>s.고사장===r.id && s.자리).length;
+    const capacity=(r.cells||[]).filter(c=>c.state==='active').length;
+    const sel=r.id===S_HR.activeRoomId?'active':'';
+    return `<button class="room-chip ${sel}" onclick="switchHRRoom('${r.id}')">${escapeHtml(r.name)} <span class="cnt">${occupants}/${capacity}</span></button>`;
+  }).join('');
+  const mappedBans=S_HR.groupMappings.filter(m=>m.roomId===activeRoom.id).map(m=>m.banName);
+  const totalStu=S_HR.students.filter(s=>s.고사장===activeRoom.id).length;
+  const assignedStu=S_HR.students.filter(s=>s.고사장===activeRoom.id && s.자리).length;
+  const activeSeatCount=(activeRoom.cells||[]).filter(c=>c.state==='active').length;
   content.innerHTML=`
-    <div class="hr-placeholder">
-      <div class="hr-icon"><i data-lucide="users" style="width:36px;height:36px"></i></div>
-      <h2>담임시간 좌석배치</h2>
-      <p>
-        현재 준비 중인 기능입니다.<br>
-        모의고사와는 별개의 좌석 배치 시스템으로, 곧 사용하실 수 있습니다.<br>
-        <b style="color:var(--peri-dark)">반 그룹 매핑</b>, <b style="color:var(--peri-dark)">남녀 구역 자동 분리</b>,
-        <b style="color:var(--peri-dark)">모의고사 배열 가져오기</b> 등이 포함됩니다.
-      </p>
-      <div style="display:flex;gap:8px;justify-content:center">
-        <button class="btn btn-teal" onclick="switchMode()"><i data-lucide="arrow-left-right"></i> 모의고사 좌석배치로 가기</button>
-        <button class="btn btn-ghost" onclick="goToModeLanding()"><i data-lucide="layout-grid"></i> 모드 다시 선택</button>
+    <!-- 담임시간 강의실 바 -->
+    <div class="room-bar hr-room-bar" style="display:flex;gap:4px;padding:10px 16px;background:#fff;border-bottom:1px solid var(--sl200);overflow-x:auto;flex-wrap:wrap">
+      ${roomTabsHtml}
+      <button class="btn btn-ghost btn-sm" style="margin-left:auto" onclick="openHRRoomManage()" title="강의실 관리"><i data-lucide="building-2"></i> 강의실</button>
+      <button class="btn btn-ghost btn-sm" onclick="openHRGroupMapping()" title="반 그룹 매핑"><i data-lucide="users-round"></i> 반 매핑</button>
+    </div>
+    <!-- 인포 바 -->
+    <div class="info-bar" style="padding:10px 16px;background:#fff;border-bottom:1px solid var(--sl200);display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+      <span class="big" style="font-weight:800;font-size:14px">${escapeHtml(activeRoom.name)}</span>
+      <span style="color:var(--sl300)">|</span>
+      <span style="font-size:12px">배정 <b style="color:var(--teal-dark)">${assignedStu}</b>/<b>${totalStu}</b>명</span>
+      <span style="color:var(--sl300)">|</span>
+      <span style="font-size:12px">좌석 <b>${activeSeatCount}</b>석</span>
+      ${mappedBans.length?`<span style="color:var(--sl300)">|</span><span style="font-size:11px;color:var(--sl500)">매핑된 반:</span>${mappedBans.map(bn=>`<span class="hr-ban-chip" style="padding:2px 7px;border-radius:4px;background:${S_HR.banColorMap[bn]||'#e0e7ff'};color:#334155;font-weight:700;font-size:11px">${escapeHtml(bn)}</span>`).join('')}`:''}
+      <div style="flex:1"></div>
+      <button class="btn btn-teal btn-sm" onclick="openHRUpload()"><i data-lucide="upload"></i> 명단 업로드</button>
+      <button class="btn btn-peri btn-sm" onclick="openHRAutoZone()"><i data-lucide="users"></i> 자동 구역 분리</button>
+      <button class="btn btn-ghost btn-sm" onclick="hrAutoAssign()" title="매핑된 반 기준 자동 배정"><i data-lucide="sparkles"></i> 자동 배정</button>
+      <button class="btn btn-ghost btn-sm" onclick="hrPrint()"><i data-lucide="printer"></i> 인쇄</button>
+      <button class="btn btn-ghost btn-sm" onclick="openHREditLayout()"><i data-lucide="layout-grid"></i> 배열 편집</button>
+      <button class="btn ${_hrDirty?'btn-teal':'btn-ghost'} btn-sm" onclick="openHRSnapSave()" title="${_hrDirty?'저장 안 된 변경':'현재 배치 저장'}"><i data-lucide="camera"></i> 저장${_hrDirty?' <span style="display:inline-block;width:6px;height:6px;border-radius:50%;background:#fff;margin-left:3px"></span>':''}</button>
+      <button class="btn btn-ghost btn-sm" onclick="openHRSnapList()"><i data-lucide="archive"></i> 지난 배치</button>
+    </div>
+    <!-- 메인 영역 -->
+    <div class="room-layout" style="display:flex;gap:16px;padding:14px">
+      <div class="seat-area" style="flex:1">
+        <div class="board" style="max-width:${(72+3)*activeRoom.cols}px;margin:0 auto 10px">칠 판</div>
+        <div class="seat-grid" style="grid-template-columns:${hrGetColTpl(activeRoom)}">${renderHRSeats(activeRoom)}</div>
+      </div>
+      ${renderHRUnassignedSidebar(activeRoom)}
+    </div>
+  `;
+  if(window.lucide) lucide.createIcons();
+}
+
+function hrGetColTpl(room){
+  return Array(room.cols).fill(0).map((_,ci)=>{
+    return room.cells.some(c=>c.c===ci && c.state!=='void')?'var(--seat-w)':'calc(var(--seat-w) * 0.5)';
+  }).join(' ');
+}
+
+function renderHRSeats(room){
+  const cells=[...room.cells].sort((a,b)=>a.r-b.r||a.c-b.c);
+  return cells.map(cell=>{
+    const st=cell.state||'active';
+    if(st==='void'){
+      return `<div class="seat" style="background:transparent;border:1.5px dashed var(--sl300);width:calc(var(--seat-w)*0.5)"><div class="body" style="color:var(--sl400);font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center">없음</div></div>`;
+    }
+    if(st==='blocked'){
+      return `<div class="seat blocked"><div class="top"><div class="seat-no">${cell.dn??''}</div></div><div class="body"></div></div>`;
+    }
+    // 활성 — 학생 있으면 표시
+    const stu=S_HR.students.find(s=>s.고사장===room.id && +s.자리===cell.n);
+    const zone=cell.gender||cell.zoneBan||'';
+    let bgColor='';
+    let borderColor='';
+    if(cell.gender==='M'){bgColor='#eff6ff';borderColor='#93c5fd';}
+    else if(cell.gender==='F'){bgColor='#fdf2f8';borderColor='#f9a8d4';}
+    if(cell.zoneBan && S_HR.banColorMap[cell.zoneBan]){
+      bgColor=S_HR.banColorMap[cell.zoneBan]+'30';  // 반 색상 투명
+      borderColor=S_HR.banColorMap[cell.zoneBan];
+    }
+    const styleAttr=bgColor?`style="background:${bgColor};${borderColor?`border-color:${borderColor};`:''}"`:'';
+    const bodyContent=stu?`
+      <div style="font-size:9px;color:var(--sl500);font-weight:700">${escapeHtml(stu.반||'')}</div>
+      <div style="font-size:10px;color:var(--sl500)">${escapeHtml(String(stu.학번||''))}</div>
+      <div style="font-weight:800;font-size:12px;color:var(--ink)">${escapeHtml(stu.이름||'')}</div>
+    `:'<div style="color:var(--sl400);font-size:10px">·</div>';
+    return `<div class="seat" ${styleAttr} onclick="hrSeatClick('${cell.r}_${cell.c}', event)" ondragover="event.preventDefault()" ondrop="hrSeatDrop(event, '${cell.r}_${cell.c}')" data-cell="${cell.r}_${cell.c}">
+      <div class="top"><div class="seat-no">${cell.dn??''}</div></div>
+      <div class="body" style="padding:2px;text-align:center">${bodyContent}</div>
+    </div>`;
+  }).join('');
+}
+
+function renderHRUnassignedSidebar(activeRoom){
+  // 담임시간 사이드바: 현재 강의실 소속 미배정만
+  const list=S_HR.students.filter(s=>!s.자리 && s.고사장===activeRoom.id);
+  const filter=(window._hrSbFilter||'').trim().toLowerCase();
+  const filtered=filter?list.filter(s=>(s.이름||'').toLowerCase().includes(filter)||String(s.학번||'').includes(filter)||(s.반||'').toLowerCase().includes(filter)):list;
+  filtered.sort((a,b)=>(a.반||'').localeCompare(b.반||'','ko',{numeric:true})||(+a.학번||0)-(+b.학번||0));
+  const chips=filtered.map(s=>{
+    const gCls=s.성별==='남'?'m':s.성별==='여'?'f':'';
+    return `<div class="sb-chip" draggable="true" ondragstart="hrSidebarDragStart(event, ${s._i})" data-stu="${s._i}">
+      <div class="sb-top" style="display:flex;align-items:center;gap:4px">
+        <span class="sb-name" style="font-weight:800;color:var(--ink);font-size:12px">${escapeHtml(s.이름||'')}</span>
+        <span class="sb-ban" style="padding:1px 5px;background:${S_HR.banColorMap[s.반]||'#e0e7ff'};border-radius:3px;font-size:10px;font-weight:700;color:#334155">${escapeHtml(s.반||'—')}</span>
+        <button class="sb-del" onclick="event.stopPropagation();hrDeleteStudent(${s._i})" draggable="false" style="margin-left:auto;width:18px;height:18px;border:none;background:transparent;color:var(--sl400);cursor:pointer;font-weight:700;border-radius:3px;font-size:14px">×</button>
+      </div>
+      <div class="sb-meta" style="font-size:10px;color:var(--sl500);margin-top:2px">
+        <span class="${gCls==='m'?'sb-gender-m':gCls==='f'?'sb-gender-f':''}">${s.성별||'·'}</span> · 학번 ${s.학번||'—'}
+      </div>
+    </div>`;
+  }).join('')||'<div class="sb-empty" style="padding:20px;text-align:center;font-size:11px;color:var(--sl400)"><i data-lucide="check-circle" style="width:16px;height:16px;color:#22c55e;display:block;margin:0 auto 4px"></i>미배정 없음</div>';
+  return `<aside class="unassigned-sidebar" style="width:240px;flex-shrink:0;background:#fff;border-radius:9px;border:1px solid var(--sl200);box-shadow:var(--shadow-sm);position:sticky;top:8px;max-height:calc(100vh - 100px);display:flex;flex-direction:column;overflow:hidden">
+    <div class="sb-hd" style="padding:10px 12px;background:linear-gradient(135deg,#fef3c7,#fef08a);display:flex;align-items:center;gap:6px;border-bottom:1px solid #fde68a">
+      <i data-lucide="inbox" style="width:13px;height:13px;color:#78350f"></i>
+      <h4 style="font-size:13px;font-weight:800;color:#78350f;flex:1;margin:0">${escapeHtml(activeRoom.name)} 미배정</h4>
+      <span class="cnt" style="background:#92400e;color:#fff;padding:1px 7px;border-radius:9px;font-size:10px;font-weight:800">${list.length}</span>
+    </div>
+    <div class="sb-filter" style="padding:8px;border-bottom:1px solid var(--sl100)">
+      <input type="text" placeholder="이름·학번·반 검색" value="${escapeHtml(window._hrSbFilter||'')}" oninput="_hrSbFilter=this.value;renderHRSidebarBody()" style="width:100%;padding:6px 8px;border:1px solid var(--sl200);border-radius:5px;font-size:11px;font-family:inherit">
+    </div>
+    <div class="sb-body" id="hr-sb-body" style="padding:7px;display:flex;flex-direction:column;gap:5px;overflow-y:auto;flex:1">${chips}</div>
+  </aside>`;
+}
+
+function renderHRSidebarBody(){
+  const activeRoom=S_HR.rooms.find(r=>r.id===S_HR.activeRoomId);
+  if(!activeRoom) return;
+  const list=S_HR.students.filter(s=>!s.자리 && s.고사장===activeRoom.id);
+  const filter=(window._hrSbFilter||'').trim().toLowerCase();
+  const filtered=filter?list.filter(s=>(s.이름||'').toLowerCase().includes(filter)||String(s.학번||'').includes(filter)||(s.반||'').toLowerCase().includes(filter)):list;
+  filtered.sort((a,b)=>(a.반||'').localeCompare(b.반||'','ko',{numeric:true})||(+a.학번||0)-(+b.학번||0));
+  const el=document.getElementById('hr-sb-body');
+  if(!el) return;
+  el.innerHTML=filtered.map(s=>{
+    const gCls=s.성별==='남'?'m':s.성별==='여'?'f':'';
+    return `<div class="sb-chip" draggable="true" ondragstart="hrSidebarDragStart(event, ${s._i})" data-stu="${s._i}">
+      <div class="sb-top" style="display:flex;align-items:center;gap:4px">
+        <span class="sb-name" style="font-weight:800;color:var(--ink);font-size:12px">${escapeHtml(s.이름||'')}</span>
+        <span class="sb-ban" style="padding:1px 5px;background:${S_HR.banColorMap[s.반]||'#e0e7ff'};border-radius:3px;font-size:10px;font-weight:700;color:#334155">${escapeHtml(s.반||'—')}</span>
+        <button class="sb-del" onclick="event.stopPropagation();hrDeleteStudent(${s._i})" draggable="false" style="margin-left:auto;width:18px;height:18px;border:none;background:transparent;color:var(--sl400);cursor:pointer;font-weight:700;border-radius:3px;font-size:14px">×</button>
+      </div>
+      <div class="sb-meta" style="font-size:10px;color:var(--sl500);margin-top:2px">
+        <span class="${gCls==='m'?'sb-gender-m':gCls==='f'?'sb-gender-f':''}">${s.성별||'·'}</span> · 학번 ${s.학번||'—'}
+      </div>
+    </div>`;
+  }).join('')||'<div class="sb-empty" style="padding:20px;text-align:center;font-size:11px;color:var(--sl400)">미배정 없음</div>';
+  if(window.lucide) lucide.createIcons();
+}
+
+function switchHRRoom(roomId){
+  S_HR.activeRoomId=roomId;
+  renderHRMain();
+}
+
+function hrDeleteStudent(idx){
+  const s=S_HR.students[idx];
+  if(!s) return;
+  if(s.자리){toast('배정된 학생은 먼저 좌석에서 빼주세요','err');return;}
+  if(!confirm(`"${s.이름}" 학생을 명단에서 삭제하시겠어요?`)) return;
+  S_HR.students.splice(idx,1);
+  S_HR.students.forEach((x,i)=>{x._i=i;});
+  hrMarkDirty();
+  saveHR();
+  renderHRMain();
+  toast('학생 삭제됨','ok');
+}
+
+function hrSidebarDragStart(e,stuIdx){
+  e.dataTransfer.setData('text/plain','hr:sb:'+stuIdx);
+  e.dataTransfer.effectAllowed='move';
+}
+
+function hrSeatClick(cellKey,e){
+  // 좌석 클릭 — 추후 학생 정보 팝업 (Phase C 기본 버전은 간단히)
+}
+
+function hrSeatDrop(e, cellKey){
+  e.preventDefault();
+  const data=e.dataTransfer.getData('text/plain')||'';
+  if(!data.startsWith('hr:sb:')) return;
+  const stuIdx=parseInt(data.slice(6),10);
+  const stu=S_HR.students[stuIdx];
+  if(!stu) return;
+  const [r,c]=cellKey.split('_').map(Number);
+  const room=S_HR.rooms.find(rm=>rm.id===S_HR.activeRoomId);
+  if(!room) return;
+  const cell=room.cells.find(x=>x.r===r && x.c===c);
+  if(!cell || cell.state!=='active') return;
+  // 이 자리에 다른 학생 있으면 경고
+  const other=S_HR.students.find(s=>s.고사장===room.id && +s.자리===cell.n);
+  if(other){
+    if(!confirm(`이 자리에 "${other.이름}"이 배정돼 있습니다. 미배정으로 돌리고 이 학생을 배치할까요?`)) return;
+    other.자리=0;
+  }
+  // 성별 구역 체크 (있으면)
+  if(cell.gender==='M' && stu.성별==='여'){
+    if(!confirm(`이 좌석은 남자 구역입니다. ${stu.이름}(${stu.성별}) 학생을 배치할까요?`)) return;
+  }
+  if(cell.gender==='F' && stu.성별==='남'){
+    if(!confirm(`이 좌석은 여자 구역입니다. ${stu.이름}(${stu.성별}) 학생을 배치할까요?`)) return;
+  }
+  stu.자리=cell.n;
+  stu.고사장=room.id;
+  hrMarkDirty();
+  saveHR();
+  renderHRMain();
+}
+
+/* 담임시간 전용 명단 업로드 */
+function openHRUpload(){
+  openModal('hr-upload-modal');
+}
+
+async function hrFileUpload(input){
+  const f=input.files[0];
+  if(!f) return;
+  try{
+    const data=await f.arrayBuffer();
+    const wb=XLSX.read(data,{type:'array'});
+    const ws=wb.Sheets[wb.SheetNames[0]];
+    const rows=XLSX.utils.sheet_to_json(ws,{defval:''});
+    if(!rows.length){toast('데이터가 없습니다','err');return;}
+    // 필수 컬럼: 반, 이름, 학번, 성별
+    const needed=['반','이름','학번'];
+    const missing=needed.filter(k=>!(k in rows[0]));
+    if(missing.length){toast('필수 컬럼 누락: '+missing.join(', '),'err');return;}
+    // 반-강의실 매핑
+    const activeRoomId=S_HR.activeRoomId;
+    const uploadMode=document.querySelector('input[name="hr-upload-mode"]:checked')?.value||'all';
+    const newStudents=[];
+    rows.forEach(r=>{
+      const banName=String(r['반']||'').trim();
+      const mapping=S_HR.groupMappings.find(m=>m.banName===banName);
+      let roomId=mapping?.roomId||null;
+      // 업로드 모드가 room이면 현재 강의실로만
+      if(uploadMode==='room') roomId=activeRoomId;
+      newStudents.push({
+        이름:String(r['이름']||'').trim(),
+        학번:r['학번']||'',
+        반:banName,
+        반코드:r['반코드']||'',
+        성별:String(r['성별']||'').trim(),
+        고사장:roomId,
+        자리:0
+      });
+    });
+    // 기존 명단 교체 (업로드 모드가 전체면 전부 교체, room이면 해당 강의실만)
+    if(uploadMode==='all'){
+      S_HR.students=newStudents;
+    } else {
+      // 현재 강의실 소속 제거 후 추가
+      S_HR.students=S_HR.students.filter(s=>s.고사장!==activeRoomId);
+      S_HR.students.push(...newStudents);
+    }
+    S_HR.students.forEach((s,i)=>{s._i=i;});
+    hrMarkDirty();
+    await saveHR();
+    closeModal('hr-upload-modal');
+    renderHRMain();
+    toast(`${newStudents.length}명 업로드 완료`,'ok');
+    input.value='';
+  }catch(e){
+    toast('업로드 실패: '+e.message,'err');
+    console.error(e);
+  }
+}
+
+/* 자동 배정: 매핑된 반 기준 + 활성 좌석에 순서대로 */
+function hrAutoAssign(){
+  const room=S_HR.rooms.find(r=>r.id===S_HR.activeRoomId);
+  if(!room){toast('강의실 선택 필요','err');return;}
+  const targets=S_HR.students.filter(s=>s.고사장===room.id && !s.자리);
+  if(!targets.length){toast('배정할 학생이 없습니다','');return;}
+  if(!confirm(`${targets.length}명을 자동 배정하시겠어요?\n(이미 배정된 학생은 그대로 유지됩니다)`)) return;
+  // 활성 좌석 n 순으로
+  const activeCells=[...(room.cells||[])].filter(c=>c.state==='active').sort((a,b)=>a.n-b.n);
+  const occupiedN=new Set(S_HR.students.filter(s=>s.고사장===room.id && s.자리).map(s=>+s.자리));
+  const freeCells=activeCells.filter(c=>!occupiedN.has(c.n));
+  // 반별 그룹화하여 매칭
+  const byBan={};
+  targets.forEach(s=>{const b=s.반||'_';if(!byBan[b])byBan[b]=[];byBan[b].push(s);});
+  let assigned=0;
+  // 반별 색상 구역 매칭 시도
+  Object.entries(byBan).forEach(([banName,stus])=>{
+    const zoneCells=freeCells.filter(c=>c.zoneBan===banName);
+    stus.forEach(s=>{
+      let targetCell=zoneCells.find(c=>!c._taken);
+      if(!targetCell){
+        // 성별 매칭도 시도
+        targetCell=freeCells.find(c=>!c._taken && (!c.gender || c.gender===(s.성별==='남'?'M':s.성별==='여'?'F':'')));
+      }
+      if(!targetCell){
+        targetCell=freeCells.find(c=>!c._taken);
+      }
+      if(targetCell){
+        s.자리=targetCell.n;
+        targetCell._taken=true;
+        assigned++;
+      }
+    });
+  });
+  // _taken 플래그 제거
+  freeCells.forEach(c=>{delete c._taken;});
+  hrMarkDirty();
+  saveHR();
+  renderHRMain();
+  toast(`${assigned}명 자동 배정 완료`,'ok');
+}
+
+/* ═══ Phase D: 담임시간 그룹 매핑 모달 ═══ */
+const HR_BAN_COLORS=['#86efac','#c4b5fd','#93c5fd','#fde68a','#fca5a5','#f9a8d4','#5eead4','#fed7aa','#fcd34d','#a5b4fc'];
+function hrNextBanColor(){
+  const used=new Set(Object.values(S_HR.banColorMap||{}));
+  return HR_BAN_COLORS.find(c=>!used.has(c))||HR_BAN_COLORS[0];
+}
+function openHRGroupMapping(){
+  renderHRGroupMapping();
+  openModal('hr-group-mapping-modal');
+}
+function renderHRGroupMapping(){
+  const el=document.getElementById('hr-group-mapping-content');
+  if(!el) return;
+  const rooms=S_HR.rooms||[];
+  const roomOpts=rooms.map(r=>`<option value="${r.id}">${escapeHtml(r.name)}</option>`).join('');
+  const byRoom={};
+  S_HR.groupMappings.forEach(m=>{if(!byRoom[m.roomId]) byRoom[m.roomId]=[]; byRoom[m.roomId].push(m);});
+  const existingBans=new Set(S_HR.groupMappings.map(m=>m.banName));
+  const rowsHtml=rooms.map(r=>{
+    const mappings=byRoom[r.id]||[];
+    const chips=mappings.map(m=>`<span style="padding:3px 8px;background:${m.color||'#e0e7ff'};color:#334155;border-radius:4px;font-weight:700;font-size:11px;display:inline-flex;align-items:center;gap:4px;margin:2px">
+      <span style="width:8px;height:8px;background:${m.color||'#e0e7ff'};border-radius:2px;border:1px solid rgba(0,0,0,.1)"></span>${escapeHtml(m.banName)}
+      <button onclick="hrRemoveMapping('${escapeHtml(m.banName)}')" style="border:none;background:transparent;color:#334155;cursor:pointer;padding:0;margin-left:2px;font-weight:700">×</button>
+    </span>`).join('')||'<span style="font-size:11px;color:var(--sl400);font-style:italic">매핑된 반 없음</span>';
+    return `<tr style="border-bottom:1px solid var(--sl100)">
+      <td style="padding:10px 8px;vertical-align:top;font-weight:800;color:var(--ink);width:100px">${escapeHtml(r.name)}</td>
+      <td style="padding:10px 8px">${chips}</td>
+    </tr>`;
+  }).join('');
+  el.innerHTML=`
+    <div style="padding:10px 12px;background:#eef2ff;border:1px solid #c7d2fe;border-radius:7px;margin-bottom:14px;font-size:11px;color:#4338ca;line-height:1.5">
+      💡 담임시간 명단의 "반" 컬럼 기반으로 자동 배치됩니다.<br>
+      매핑되지 않은 반의 학생은 수동 배정이 필요합니다.
+    </div>
+    <div style="background:var(--sl50);border:1px solid var(--sl200);border-radius:8px;padding:12px;margin-bottom:14px">
+      <div style="font-size:11px;font-weight:700;color:var(--sl600);margin-bottom:8px">새 매핑 추가</div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <input type="text" id="hr-new-ban-name" placeholder="반 이름 (예: R1)" style="flex:1;padding:7px 10px;border:1px solid var(--sl200);border-radius:6px;font-family:inherit;font-weight:600;font-size:12px">
+        <select id="hr-new-room" style="flex:1;padding:7px 10px;border:1px solid var(--sl200);border-radius:6px;font-family:inherit;font-size:12px">
+          <option value="">강의실 선택</option>${roomOpts}
+        </select>
+        <input type="color" id="hr-new-color" value="${hrNextBanColor()}" style="width:40px;padding:2px;border:1px solid var(--sl200);border-radius:6px;cursor:pointer">
+        <button class="btn btn-peri btn-sm" onclick="hrAddMapping()">추가</button>
+      </div>
+    </div>
+    <div style="font-size:11px;font-weight:700;color:var(--sl600);margin-bottom:8px">현재 매핑 (${S_HR.groupMappings.length}개 반 / ${rooms.length}개 강의실)</div>
+    <table style="width:100%;border-collapse:collapse;font-size:12px">
+      <thead><tr style="background:var(--sl100);font-size:10px;color:var(--sl500)"><th style="padding:8px;text-align:left;font-weight:700">강의실</th><th style="padding:8px;text-align:left;font-weight:700">매핑된 반</th></tr></thead>
+      <tbody>${rowsHtml||'<tr><td colspan="2" style="padding:20px;text-align:center;color:var(--sl400)">강의실이 없습니다</td></tr>'}</tbody>
+    </table>
+    <div style="padding:10px 12px;background:#fef9c3;border:1px solid #fde047;border-radius:7px;margin-top:14px;font-size:11px;color:#713f12;line-height:1.5">
+      ⚠ <b>한 반은 한 강의실에만 매핑 가능합니다.</b><br>다른 강의실로 옮기려면 기존 매핑을 먼저 해제하세요.
+    </div>
+    <div style="margin-top:14px;padding:10px 12px;border:1px dashed var(--teal);background:var(--teal-50);border-radius:7px;display:flex;align-items:center;gap:10px">
+      <i data-lucide="download" style="width:16px;height:16px;color:var(--teal-dark);flex-shrink:0"></i>
+      <div style="flex:1;font-size:11px;color:var(--teal-dark);line-height:1.5">
+        <b>모의고사 반 이름 참고하기</b><br>모의고사 반매핑에 등록된 반 이름을 불러옵니다 (강의실은 수동 선택)
+      </div>
+      <button class="btn btn-ghost btn-sm" style="flex-shrink:0" onclick="hrImportBanNamesFromExam()"><i data-lucide="file-text" style="width:11px;height:11px"></i> 불러오기</button>
+    </div>
+  `;
+  if(window.lucide) lucide.createIcons();
+}
+function hrAddMapping(){
+  const banName=document.getElementById('hr-new-ban-name').value.trim();
+  const roomId=document.getElementById('hr-new-room').value;
+  const color=document.getElementById('hr-new-color').value;
+  if(!banName){toast('반 이름 입력 필요','err');return;}
+  if(!roomId){toast('강의실 선택 필요','err');return;}
+  // 중복 체크
+  const existing=S_HR.groupMappings.find(m=>m.banName===banName);
+  if(existing){
+    const existingRoom=S_HR.rooms.find(r=>r.id===existing.roomId)?.name||existing.roomId;
+    if(!confirm(`"${banName}"은 이미 ${existingRoom}에 매핑돼 있습니다. 변경하시겠어요?`)) return;
+    existing.roomId=roomId;
+    existing.color=color;
+  } else {
+    S_HR.groupMappings.push({banName,roomId,color});
+  }
+  S_HR.banColorMap[banName]=color;
+  // 이 반 학생들의 고사장도 업데이트
+  S_HR.students.forEach(s=>{
+    if(s.반===banName){
+      if(s.고사장!==roomId){
+        s.고사장=roomId;
+        s.자리=0;  // 강의실 바뀌면 자리 리셋
+      }
+    }
+  });
+  hrMarkDirty();
+  saveHR();
+  renderHRGroupMapping();
+  renderHRMain();
+  toast(`매핑 추가: ${banName} → ${S_HR.rooms.find(r=>r.id===roomId)?.name}`,'ok');
+  document.getElementById('hr-new-ban-name').value='';
+  document.getElementById('hr-new-color').value=hrNextBanColor();
+}
+function hrRemoveMapping(banName){
+  if(!confirm(`"${banName}" 매핑을 제거하시겠어요?\n(이 반 학생들은 미배정 상태로 돌아갑니다)`)) return;
+  S_HR.groupMappings=S_HR.groupMappings.filter(m=>m.banName!==banName);
+  delete S_HR.banColorMap[banName];
+  S_HR.students.forEach(s=>{if(s.반===banName){s.고사장=null;s.자리=0;}});
+  hrMarkDirty();
+  saveHR();
+  renderHRGroupMapping();
+  renderHRMain();
+}
+function hrImportBanNamesFromExam(){
+  const names=new Set();
+  (S.banMappings||[]).forEach(m=>{if(m.banName) names.add(m.banName);});
+  if(!names.size){toast('모의고사 반매핑에 반 이름이 없습니다','err');return;}
+  toast(`모의고사 반 ${names.size}개 참고 가능 — 반 이름 입력란에 하나씩 입력하여 추가하세요`,'');
+  const first=[...names][0];
+  document.getElementById('hr-new-ban-name').value=first;
+  document.getElementById('hr-new-ban-name').focus();
+}
+
+/* ═══ Phase F: 모의고사에서 명단 가져오기 ═══ */
+async function hrImportFromExam(){
+  // 가장 최근 모의고사 선택
+  const exams=[...(S.mainExams||[]),...(S.contentExams||[])].filter(e=>{
+    const key=(S.mainExams.includes(e)?'메인:':'콘텐츠:')+e.name;
+    return S.studentsByExam && S.studentsByExam[key] && S.studentsByExam[key].length;
+  });
+  if(!exams.length){toast('가져올 모의고사 명단이 없습니다','err');return;}
+  // 날짜순 정렬 (최근 먼저)
+  exams.sort((a,b)=>new Date(b.date||0)-new Date(a.date||0));
+  const latest=exams[0];
+  const key=(S.mainExams.includes(latest)?'메인:':'콘텐츠:')+latest.name;
+  const stus=S.studentsByExam[key]||[];
+  if(!confirm(`가장 최근 모의고사 "${latest.name}" 명단 ${stus.length}명을 가져와 담임시간 명단으로 사용하시겠어요?\n(기존 담임시간 명단은 교체됩니다)`)) return;
+  S_HR.students=stus.map((s,i)=>({
+    _i:i,
+    이름:s.이름||'',
+    학번:s.학번||'',
+    반:s.반||'',
+    반코드:s.반코드||'',
+    성별:s.성별||'',
+    고사장:null,  // 담임시간 매핑 기반으로 재배치
+    자리:0
+  }));
+  // 반 매핑 적용
+  S_HR.students.forEach(s=>{
+    const m=S_HR.groupMappings.find(x=>x.banName===s.반);
+    if(m) s.고사장=m.roomId;
+  });
+  hrMarkDirty();
+  await saveHR();
+  closeModal('hr-upload-modal');
+  renderHRMain();
+  toast(`${S_HR.students.length}명 가져오기 완료`,'ok');
+}
+
+/* ═══ Phase E: 자동 구역 분리 ═══ */
+function openHRAutoZone(){
+  const room=S_HR.rooms.find(r=>r.id===S_HR.activeRoomId);
+  if(!room){toast('강의실 선택 필요','err');return;}
+  renderHRAutoZone();
+  openModal('hr-auto-zone-modal');
+}
+function renderHRAutoZone(){
+  const el=document.getElementById('hr-auto-zone-content');
+  if(!el) return;
+  const room=S_HR.rooms.find(r=>r.id===S_HR.activeRoomId);
+  if(!room) return;
+  const mappedBans=S_HR.groupMappings.filter(m=>m.roomId===room.id);
+  const studentsInRoom=S_HR.students.filter(s=>s.고사장===room.id);
+  const byBan={};
+  mappedBans.forEach(m=>{byBan[m.banName]={M:0,F:0,total:0,color:m.color};});
+  studentsInRoom.forEach(s=>{
+    if(!byBan[s.반]) return;
+    byBan[s.반].total++;
+    if(s.성별==='남') byBan[s.반].M++;
+    else if(s.성별==='여') byBan[s.반].F++;
+  });
+  const totalM=studentsInRoom.filter(s=>s.성별==='남').length;
+  const totalF=studentsInRoom.filter(s=>s.성별==='여').length;
+  const activeCells=(room.cells||[]).filter(c=>c.state==='active').length;
+  const hasBanMapping=mappedBans.length>0;
+  el.innerHTML=`
+    <label style="font-size:11px;font-weight:700;color:var(--sl600);display:block;margin-bottom:5px">구역 종류</label>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:16px">
+      <label class="hr-zone-opt ${hasBanMapping?'sel':''}" style="padding:12px 10px;border:1.5px solid ${hasBanMapping?'var(--teal)':'var(--sl200)'};background:${hasBanMapping?'var(--teal-50)':'#fff'};border-radius:7px;cursor:${hasBanMapping?'pointer':'not-allowed'};opacity:${hasBanMapping?'1':'.5'};text-align:center;display:block">
+        <input type="radio" name="hr-zone-kind" value="ban" ${hasBanMapping?'checked':''} ${hasBanMapping?'':'disabled'} style="display:none">
+        <h4 style="font-size:12px;font-weight:800;margin:0 0 4px">반 구역만</h4>
+        <div style="font-size:10px;color:var(--sl500)">${mappedBans.map(m=>m.banName).join(' · ')||'(매핑 없음)'}</div>
+      </label>
+      <label class="hr-zone-opt" style="padding:12px 10px;border:1.5px solid var(--sl200);background:#fff;border-radius:7px;cursor:pointer;text-align:center;display:block">
+        <input type="radio" name="hr-zone-kind" value="gender" ${!hasBanMapping?'checked':''} style="display:none">
+        <h4 style="font-size:12px;font-weight:800;margin:0 0 4px">성별 구역만</h4>
+        <div style="font-size:10px;color:var(--sl500)">남 ${totalM} · 여 ${totalF}</div>
+      </label>
+      <label class="hr-zone-opt" style="padding:12px 10px;border:1.5px solid var(--sl200);background:#fff;border-radius:7px;cursor:${hasBanMapping?'pointer':'not-allowed'};opacity:${hasBanMapping?'1':'.5'};text-align:center;display:block">
+        <input type="radio" name="hr-zone-kind" value="both" ${hasBanMapping?'':'disabled'} style="display:none">
+        <h4 style="font-size:12px;font-weight:800;margin:0 0 4px">반 + 성별 혼용</h4>
+        <div style="font-size:10px;color:var(--sl500)">반 안에서 남/여</div>
+      </label>
+    </div>
+    <div style="display:flex;gap:10px;margin-bottom:14px">
+      <div style="flex:1"><label style="font-size:11px;font-weight:700;color:var(--sl600);display:block;margin-bottom:4px">여분 비율 (%)</label><input type="number" id="hr-zone-margin" value="30" min="0" max="200" style="width:100%;padding:8px 10px;border:1px solid var(--sl200);border-radius:6px;font-family:inherit;font-weight:600"></div>
+      <div style="flex:1"><label style="font-size:11px;font-weight:700;color:var(--sl600);display:block;margin-bottom:4px">구역 방향</label>
+        <select id="hr-zone-dir" style="width:100%;padding:8px 10px;border:1px solid var(--sl200);border-radius:6px;font-family:inherit">
+          <option value="vertical">세로 분할 (좌·우)</option>
+          <option value="horizontal">가로 분할 (앞·뒤)</option>
+          <option value="zigzag">지그재그 (한 자리씩)</option>
+        </select>
+      </div>
+    </div>
+    <div style="background:var(--sl50);border:1px solid var(--sl200);border-radius:7px;padding:12px;margin-bottom:12px;font-size:12px" id="hr-zone-calc">
+      <div style="font-weight:800;color:var(--teal-dark);margin-bottom:4px">구역 계산</div>
+      <div style="color:var(--sl500);font-size:11px">입력 변경 시 자동 계산</div>
+    </div>
+    <label style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--sl600);margin-bottom:12px">
+      <input type="checkbox" id="hr-zone-auto-assign" checked> 적용 후 명단 자동 배정도 함께 실행
+    </label>
+    <div style="display:flex;gap:6px;justify-content:flex-end">
+      <button class="btn btn-ghost btn-sm" onclick="closeModal('hr-auto-zone-modal')">취소</button>
+      <button class="btn btn-teal btn-sm" onclick="applyHRAutoZone()"><i data-lucide="check" style="width:12px;height:12px"></i> 적용</button>
+    </div>
+  `;
+  // 옵션 선택 이벤트
+  document.querySelectorAll('.hr-zone-opt input[name="hr-zone-kind"]').forEach(inp=>{
+    inp.addEventListener('change',()=>{
+      document.querySelectorAll('.hr-zone-opt').forEach(opt=>{
+        opt.style.borderColor='var(--sl200)';
+        opt.style.background='#fff';
+      });
+      inp.closest('.hr-zone-opt').style.borderColor='var(--teal)';
+      inp.closest('.hr-zone-opt').style.background='var(--teal-50)';
+      recalcHRZone();
+    });
+  });
+  ['hr-zone-margin','hr-zone-dir'].forEach(id=>{
+    const el=document.getElementById(id);
+    if(el) el.addEventListener('input', recalcHRZone);
+    if(el) el.addEventListener('change', recalcHRZone);
+  });
+  recalcHRZone();
+  if(window.lucide) lucide.createIcons();
+}
+function recalcHRZone(){
+  const room=S_HR.rooms.find(r=>r.id===S_HR.activeRoomId);
+  if(!room) return;
+  const el=document.getElementById('hr-zone-calc');
+  if(!el) return;
+  const kind=document.querySelector('input[name="hr-zone-kind"]:checked')?.value||'gender';
+  const margin=parseFloat(document.getElementById('hr-zone-margin')?.value||30)/100;
+  const activeCells=(room.cells||[]).filter(c=>c.state==='active').length;
+  const studentsInRoom=S_HR.students.filter(s=>s.고사장===room.id);
+  let lines=[];
+  let total=0;
+  if(kind==='gender'){
+    const M=studentsInRoom.filter(s=>s.성별==='남').length;
+    const F=studentsInRoom.filter(s=>s.성별==='여').length;
+    const mSeats=Math.ceil(M*(1+margin));
+    const fSeats=Math.ceil(F*(1+margin));
+    lines.push(`<div style="display:flex;justify-content:space-between;margin-bottom:3px"><span>남자 좌석 (${M}명 + ${Math.round(margin*100)}% 여분)</span><b>${mSeats}석</b></div>`);
+    lines.push(`<div style="display:flex;justify-content:space-between"><span>여자 좌석 (${F}명 + ${Math.round(margin*100)}% 여분)</span><b>${fSeats}석</b></div>`);
+    total=mSeats+fSeats;
+  } else if(kind==='ban'){
+    const mappedBans=S_HR.groupMappings.filter(m=>m.roomId===room.id);
+    mappedBans.forEach(m=>{
+      const banStu=studentsInRoom.filter(s=>s.반===m.banName);
+      const seats=Math.ceil(banStu.length*(1+margin));
+      lines.push(`<div style="display:flex;justify-content:space-between;margin-bottom:3px"><span><span style="display:inline-block;width:10px;height:10px;background:${m.color};border-radius:2px;margin-right:4px"></span>${m.banName} (${banStu.length}명 + ${Math.round(margin*100)}% 여분)</span><b>${seats}석</b></div>`);
+      total+=seats;
+    });
+  } else if(kind==='both'){
+    const mappedBans=S_HR.groupMappings.filter(m=>m.roomId===room.id);
+    mappedBans.forEach(m=>{
+      const banStu=studentsInRoom.filter(s=>s.반===m.banName);
+      const M=banStu.filter(s=>s.성별==='남').length;
+      const F=banStu.filter(s=>s.성별==='여').length;
+      const mSeats=Math.ceil(M*(1+margin));
+      const fSeats=Math.ceil(F*(1+margin));
+      lines.push(`<div style="display:flex;justify-content:space-between;margin-bottom:3px"><span>${m.banName}: 남 ${M} + 여 ${F}</span><b>${mSeats+fSeats}석</b></div>`);
+      total+=mSeats+fSeats;
+    });
+  }
+  const ok=total<=activeCells;
+  el.innerHTML=`<div style="font-weight:800;color:var(--teal-dark);margin-bottom:6px">구역 계산</div>${lines.join('')}<div style="border-top:1px solid var(--sl300);padding-top:6px;margin-top:6px;display:flex;justify-content:space-between;font-weight:800;color:${ok?'var(--teal-dark)':'var(--err)'}"><span>필요 좌석</span><span>${total}석 / 활성 ${activeCells}석 ${ok?'✓':'⚠'}</span></div>${!ok?`<div style="color:var(--err);font-size:11px;margin-top:4px;font-weight:700">⚠ 좌석이 ${total-activeCells}석 부족합니다</div>`:''}`;
+}
+async function applyHRAutoZone(){
+  const room=S_HR.rooms.find(r=>r.id===S_HR.activeRoomId);
+  if(!room) return;
+  const kind=document.querySelector('input[name="hr-zone-kind"]:checked')?.value||'gender';
+  const margin=parseFloat(document.getElementById('hr-zone-margin')?.value||30)/100;
+  const dir=document.getElementById('hr-zone-dir')?.value||'vertical';
+  const autoAssign=document.getElementById('hr-zone-auto-assign')?.checked;
+  const activeCells=[...(room.cells||[])].filter(c=>c.state==='active').sort((a,b)=>a.r-b.r||a.c-b.c);
+  if(!activeCells.length){toast('활성 좌석이 없습니다','err');return;}
+  // 각 cell의 gender, zoneBan 초기화
+  room.cells.forEach(c=>{if(c.state==='active'){delete c.gender;delete c.zoneBan;}});
+  const studentsInRoom=S_HR.students.filter(s=>s.고사장===room.id);
+  if(kind==='gender'){
+    const M=studentsInRoom.filter(s=>s.성별==='남').length;
+    const F=studentsInRoom.filter(s=>s.성별==='여').length;
+    const mSeats=Math.min(activeCells.length, Math.ceil(M*(1+margin)));
+    assignZones(activeCells, [{key:'M',count:mSeats},{key:'F',count:activeCells.length-mSeats}], dir, 'gender');
+  } else if(kind==='ban'){
+    const mappedBans=S_HR.groupMappings.filter(m=>m.roomId===room.id);
+    const zones=mappedBans.map(m=>{
+      const banStu=studentsInRoom.filter(s=>s.반===m.banName);
+      return {key:m.banName, count:Math.ceil(banStu.length*(1+margin))};
+    });
+    // 좌석 조정
+    const totalNeeded=zones.reduce((a,b)=>a+b.count,0);
+    if(totalNeeded>activeCells.length){
+      const factor=activeCells.length/totalNeeded;
+      zones.forEach(z=>z.count=Math.floor(z.count*factor));
+      // 남은 좌석 분배
+      let rest=activeCells.length-zones.reduce((a,b)=>a+b.count,0);
+      for(let i=0;i<rest;i++) zones[i%zones.length].count++;
+    }
+    assignZones(activeCells, zones, dir, 'ban');
+  } else if(kind==='both'){
+    const mappedBans=S_HR.groupMappings.filter(m=>m.roomId===room.id);
+    const zones=[];
+    mappedBans.forEach(m=>{
+      const banStu=studentsInRoom.filter(s=>s.반===m.banName);
+      const M=Math.ceil(banStu.filter(s=>s.성별==='남').length*(1+margin));
+      const F=Math.ceil(banStu.filter(s=>s.성별==='여').length*(1+margin));
+      zones.push({key:m.banName+':M', count:M, ban:m.banName, gender:'M'});
+      zones.push({key:m.banName+':F', count:F, ban:m.banName, gender:'F'});
+    });
+    assignZones(activeCells, zones, dir, 'both');
+  }
+  hrMarkDirty();
+  if(autoAssign){
+    // 기존 배정 초기화 후 자동 배정
+    studentsInRoom.forEach(s=>s.자리=0);
+    hrAutoAssign();
+  } else {
+    await saveHR();
+    renderHRMain();
+  }
+  closeModal('hr-auto-zone-modal');
+  toast('구역 분리 적용됨','ok');
+}
+function assignZones(cells, zones, dir, kind){
+  // dir: vertical(세로), horizontal(가로), zigzag
+  // zones: [{key, count}]
+  let ordered=[];
+  if(dir==='vertical'){
+    ordered=[...cells].sort((a,b)=>a.c-b.c||a.r-b.r);
+  } else if(dir==='horizontal'){
+    ordered=[...cells].sort((a,b)=>a.r-b.r||a.c-b.c);
+  } else if(dir==='zigzag'){
+    ordered=[...cells].sort((a,b)=>a.r-b.r||a.c-b.c);
+    // 그냥 순서대로 번갈아가며 zone 배정
+  }
+  let idx=0;
+  if(dir==='zigzag'){
+    // 한 자리씩 번갈아
+    const expanded=[];
+    zones.forEach(z=>{for(let i=0;i<z.count;i++) expanded.push(z);});
+    // 인터리빙하되 비율 유지
+    ordered.forEach((cell,i)=>{
+      const z=expanded[i%expanded.length];
+      if(z) applyZoneToCell(cell, z, kind);
+    });
+  } else {
+    zones.forEach(z=>{
+      for(let i=0;i<z.count && idx<ordered.length;i++, idx++){
+        applyZoneToCell(ordered[idx], z, kind);
+      }
+    });
+  }
+}
+function applyZoneToCell(cell, zone, kind){
+  if(kind==='gender'){
+    cell.gender=zone.key;
+  } else if(kind==='ban'){
+    cell.zoneBan=zone.key;
+  } else if(kind==='both'){
+    cell.zoneBan=zone.ban;
+    cell.gender=zone.gender;
+  }
+}
+
+/* 담임시간 인쇄 (간단 버전 — 기존 openPrint 활용은 추후) */
+function hrPrint(){
+  const room=S_HR.rooms.find(r=>r.id===S_HR.activeRoomId);
+  if(!room){toast('강의실 선택 필요','err');return;}
+  openModal('hr-print-modal');
+}
+
+async function doHRPrint(){
+  const room=S_HR.rooms.find(r=>r.id===S_HR.activeRoomId);
+  if(!room) return;
+  const mode=document.querySelector('input[name="hr-print-mode"]:checked')?.value||'announce';
+  const showZoneColor=document.getElementById('hr-print-zone-color').checked;
+  const showSeatNo=document.getElementById('hr-print-seat-no').checked;
+  const showName=mode==='check'?document.getElementById('hr-print-name').checked:false;
+  const showNotice=document.getElementById('hr-print-notice').checked;
+  const showLegend=document.getElementById('hr-print-legend').checked;
+  const hasGenderZone=room.cells.some(c=>c.gender==='M'||c.gender==='F');
+  const hasBanZone=room.cells.some(c=>c.zoneBan);
+  const noticeText=mode==='announce'?'같은 색 구역 내에서 자유 착석하세요':'';
+  const cells=[...room.cells].sort((a,b)=>a.r-b.r||a.c-b.c);
+  const colTpl=Array(room.cols).fill(0).map((_,ci)=>room.cells.some(c=>c.c===ci && c.state!=='void')?'80px':'40px').join(' ');
+  const seatsHtml=cells.map(cell=>{
+    const st=cell.state||'active';
+    if(st==='void') return `<div style="border:1px dashed #cbd5e1;background:transparent"></div>`;
+    if(st==='blocked') return `<div style="background:#f1f5f9;border:1px solid #cbd5e1;display:flex;align-items:center;justify-content:center;font-size:9px;color:#64748b">미사용</div>`;
+    const stu=S_HR.students.find(s=>s.고사장===room.id && +s.자리===cell.n);
+    let bg='#fff', bd='#cbd5e1';
+    if(showZoneColor){
+      if(cell.gender==='M'){bg='#eff6ff';bd='#93c5fd';}
+      else if(cell.gender==='F'){bg='#fdf2f8';bd='#f9a8d4';}
+      if(cell.zoneBan && S_HR.banColorMap[cell.zoneBan]){
+        bg=S_HR.banColorMap[cell.zoneBan]+'40';
+        bd=S_HR.banColorMap[cell.zoneBan];
+      }
+    }
+    return `<div style="background:${bg};border:1.5px solid ${bd};padding:4px;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:60px;border-radius:5px">
+      ${showSeatNo?`<div style="font-weight:800;font-size:${mode==='announce'?'18px':'13px'};color:#0f172a">${cell.dn??''}</div>`:''}
+      ${stu && showName?`<div style="font-size:9px;color:#64748b">${escapeHtml(stu.반||'')} · ${escapeHtml(String(stu.학번||''))}</div><div style="font-weight:700;font-size:11px;color:#0f172a">${escapeHtml(stu.이름||'')}</div>`:''}
+    </div>`;
+  }).join('');
+  const legendHtml=showLegend?`<div style="display:flex;gap:16px;justify-content:center;margin-top:16px;font-size:11px;padding:8px 14px;background:#f8fafc;border-radius:7px">
+    ${hasGenderZone?`<div style="display:flex;align-items:center;gap:5px"><span style="width:14px;height:14px;background:#eff6ff;border:1.5px solid #93c5fd;border-radius:3px"></span>남자 구역</div><div style="display:flex;align-items:center;gap:5px"><span style="width:14px;height:14px;background:#fdf2f8;border:1.5px solid #f9a8d4;border-radius:3px"></span>여자 구역</div>`:''}
+    ${hasBanZone?Object.entries(S_HR.banColorMap).filter(([bn])=>room.cells.some(c=>c.zoneBan===bn)).map(([bn,c])=>`<div style="display:flex;align-items:center;gap:5px"><span style="width:14px;height:14px;background:${c};border-radius:3px"></span>${escapeHtml(bn)} 반</div>`).join(''):''}
+  </div>`:'';
+  const win=window.open('','_blank','width=900,height=700');
+  const now=new Date();
+  const dateStr=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
+  const studentsInRoom=S_HR.students.filter(s=>s.고사장===room.id);
+  const maleCount=studentsInRoom.filter(s=>s.성별==='남').length;
+  const femaleCount=studentsInRoom.filter(s=>s.성별==='여').length;
+  win.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>${escapeHtml(room.name)} - 담임시간 좌석배치</title>
+    <style>
+    @page{size:A4;margin:12mm}
+    *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    body{font-family:'Pretendard Variable',Pretendard,sans-serif;color:#0f172a;padding:14px;margin:0}
+    h1{font-size:22px;font-weight:800;margin:0 0 6px}
+    .meta{font-size:12px;color:#64748b;margin-bottom:12px}
+    .notice{padding:10px 14px;background:#fef9c3;border:1px solid #fde047;border-radius:7px;margin-bottom:16px;font-size:13px;font-weight:700;text-align:center;color:#713f12}
+    .board{background:#0f172a;color:#fff;text-align:center;padding:10px;font-weight:700;letter-spacing:.3em;border-radius:5px;margin-bottom:12px}
+    .grid{display:grid;gap:4px;margin:0 auto;width:fit-content}
+    </style></head><body>
+    <h1>${escapeHtml(room.name)} — 담임시간 좌석배치</h1>
+    <div class="meta">${dateStr} · 배정 ${studentsInRoom.filter(s=>s.자리).length}명 · 남 ${maleCount} · 여 ${femaleCount}</div>
+    ${showNotice && noticeText?`<div class="notice">${noticeText}</div>`:''}
+    <div class="board">칠 판</div>
+    <div class="grid" style="grid-template-columns:${colTpl}">${seatsHtml}</div>
+    ${legendHtml}
+    </body></html>`);
+  win.document.close();
+  setTimeout(()=>win.print(),500);
+  closeModal('hr-print-modal');
+}
+
+/* ═══ 담임시간 스냅샷 ═══ */
+function openHRSnapSave(){
+  if(!S_HR.activeRoomId){toast('강의실 선택 필요','err');return;}
+  const room=S_HR.rooms.find(r=>r.id===S_HR.activeRoomId);
+  const now=new Date();
+  const defaultName=`${room?.name||''} ${now.getMonth()+1}/${now.getDate()} 배치`;
+  document.getElementById('hr-snap-name-input').value=defaultName;
+  openModal('hr-snap-save-modal');
+}
+async function doHRSnapSave(){
+  const name=document.getElementById('hr-snap-name-input').value.trim();
+  if(!name){toast('이름 입력 필요','err');return;}
+  const room=S_HR.rooms.find(r=>r.id===S_HR.activeRoomId);
+  if(!room) return;
+  try{
+    await saveHR();
+    await HR_SNAPSHOTS.add({
+      name, roomId:room.id, roomName:room.name,
+      rooms:JSON.parse(JSON.stringify(S_HR.rooms)),
+      students:JSON.parse(JSON.stringify(S_HR.students)),
+      groupMappings:JSON.parse(JSON.stringify(S_HR.groupMappings)),
+      banColorMap:{...S_HR.banColorMap},
+      createdAt:Date.now(), createdBy:_currentUser?.email||''
+    });
+    closeModal('hr-snap-save-modal');
+    _hrDirty=false;
+    renderHRMain();
+    toast(`📸 "${name}" 저장됨`,'ok');
+  }catch(e){
+    toast('저장 실패: '+e.message,'err');
+  }
+}
+async function openHRSnapList(){
+  openModal('hr-snap-list-modal');
+  const el=document.getElementById('hr-snap-list-content');
+  el.innerHTML=`<div style="padding:20px;text-align:center;color:var(--sl400)">로드 중...</div>`;
+  try{
+    const hrSnaps=await HR_SNAPSHOTS.orderBy('createdAt','desc').limit(30).get();
+    const items=[]; hrSnaps.forEach(d=>items.push({id:d.id, ...d.data()}));
+    renderHRSnapList(items,'hr');
+  }catch(e){
+    el.innerHTML=`<div style="padding:20px;color:var(--err)">로드 실패: ${e.message}</div>`;
+  }
+}
+function renderHRSnapList(items, activeTab){
+  const el=document.getElementById('hr-snap-list-content');
+  if(!el) return;
+  const activeRoomName=S_HR.rooms.find(r=>r.id===S_HR.activeRoomId)?.name||'';
+  const tabsHtml=`<div style="display:flex;gap:2px;border-bottom:2px solid var(--sl200);margin-bottom:14px">
+    <button onclick="hrSwitchSnapTab('hr')" style="padding:8px 16px;font-size:12px;font-weight:700;cursor:pointer;color:${activeTab==='hr'?'var(--teal-dark)':'var(--sl500)'};border:none;border-bottom:2px solid ${activeTab==='hr'?'var(--teal)':'transparent'};margin-bottom:-2px;background:transparent">🪑 담임시간 저장본</button>
+    <button onclick="hrSwitchSnapTab('exam')" style="padding:8px 16px;font-size:12px;font-weight:700;cursor:pointer;color:${activeTab==='exam'?'var(--peri-dark)':'var(--sl500)'};border:none;border-bottom:2px solid ${activeTab==='exam'?'var(--peri-dark)':'transparent'};margin-bottom:-2px;background:transparent">📝 모의고사에서 좌석 가져오기</button>
+  </div>`;
+  if(activeTab==='hr'){
+    const list=items.filter(s=>s.roomId===S_HR.activeRoomId).map(s=>{
+      const date=new Date(s.createdAt).toLocaleString('ko-KR');
+      const stuCount=(s.students||[]).filter(x=>x.고사장===s.roomId && x.자리).length;
+      return `<div style="padding:12px;border:1px solid var(--sl200);border-radius:7px;margin-bottom:6px;display:flex;align-items:center;gap:10px">
+        <span style="font-size:9px;background:var(--teal-50);color:var(--teal-dark);padding:2px 7px;border-radius:9px;font-weight:800">담임시간</span>
+        <div style="flex:1"><div style="font-size:12px;font-weight:700">${escapeHtml(s.name)}</div><div style="font-size:10px;color:var(--sl500)">${date} · ${stuCount}명 배정</div></div>
+        <button class="btn btn-teal btn-sm" onclick="hrRestoreSnap('${s.id}')">복원</button>
+        <button class="btn btn-ghost btn-sm" onclick="hrDeleteSnap('${s.id}', '${escapeHtml(s.name).replace(/'/g,'&#39;')}')"><i data-lucide="trash-2" style="width:11px;height:11px"></i></button>
+      </div>`;
+    }).join('');
+    el.innerHTML=tabsHtml+(list||`<div style="padding:30px;text-align:center;color:var(--sl400)">${activeRoomName} 저장본 없음</div>`);
+    if(window.lucide) lucide.createIcons();
+  } else {
+    el.innerHTML=tabsHtml+`<div style="padding:20px;text-align:center;color:var(--sl400)">로드 중...</div>`;
+    V2_SNAPSHOTS.orderBy('createdAt','desc').limit(30).get().then(snap=>{
+      const matching=[];
+      snap.forEach(d=>{
+        const data=d.data();
+        const matchedRoom=(data.rooms||[]).find(r=>r.name===activeRoomName);
+        if(matchedRoom) matching.push({id:d.id, ...data, matchedRoom});
+      });
+      const list=matching.map(s=>{
+        const date=s.createdAt?new Date(s.createdAt).toLocaleString('ko-KR'):'';
+        const cnt=(s.matchedRoom.cells||[]).filter(c=>c.state==='active').length;
+        return `<div style="padding:12px;border:1px solid var(--sl200);border-radius:7px;margin-bottom:6px;display:flex;align-items:center;gap:10px">
+          <span style="font-size:9px;background:#eef2ff;color:var(--peri-dark);padding:2px 7px;border-radius:9px;font-weight:800">모의고사</span>
+          <div style="flex:1"><div style="font-size:12px;font-weight:700">${escapeHtml(s.name||s.examType||'')}</div><div style="font-size:10px;color:var(--sl500)">${date} · ${activeRoomName} 배열 (${cnt}석)</div></div>
+          <button class="btn btn-sm" style="background:var(--warn);color:#fff;border-color:var(--warn)" onclick="hrImportExamLayout('${s.id}')">배열 가져오기</button>
+        </div>`;
+      }).join('');
+      el.innerHTML=tabsHtml+(list||`<div style="padding:30px;text-align:center;color:var(--sl400)">같은 이름 강의실(${activeRoomName})이 있는 모의고사 스냅샷 없음</div>`);
+      if(window.lucide) lucide.createIcons();
+    });
+  }
+}
+async function hrSwitchSnapTab(tab){
+  if(tab==='hr'){
+    const hrSnaps=await HR_SNAPSHOTS.orderBy('createdAt','desc').limit(30).get();
+    const items=[];hrSnaps.forEach(d=>items.push({id:d.id,...d.data()}));
+    renderHRSnapList(items,'hr');
+  } else {
+    renderHRSnapList([],'exam');
+  }
+}
+async function hrRestoreSnap(snapId){
+  const doc=await HR_SNAPSHOTS.doc(snapId).get();
+  if(!doc.exists){toast('스냅샷 없음','err');return;}
+  const d=doc.data();
+  if(!confirm(`"${d.name}" 복원? 현재 담임시간 상태가 교체됩니다.`)) return;
+  S_HR.rooms=JSON.parse(JSON.stringify(d.rooms||[]));
+  S_HR.students=JSON.parse(JSON.stringify(d.students||[]));
+  S_HR.groupMappings=JSON.parse(JSON.stringify(d.groupMappings||[]));
+  S_HR.banColorMap=d.banColorMap||{};
+  S_HR.students.forEach((s,i)=>{s._i=i;});
+  hrMarkDirty();
+  await saveHR();
+  closeModal('hr-snap-list-modal');
+  renderHRMain();
+  toast(`✅ "${d.name}" 복원됨`,'ok');
+}
+async function hrDeleteSnap(snapId, name){
+  if(!confirm(`"${name}" 삭제?`)) return;
+  await HR_SNAPSHOTS.doc(snapId).delete();
+  openHRSnapList();
+}
+async function hrImportExamLayout(examSnapId){
+  const doc=await V2_SNAPSHOTS.doc(examSnapId).get();
+  if(!doc.exists){toast('스냅샷 없음','err');return;}
+  const d=doc.data();
+  const activeRoom=S_HR.rooms.find(r=>r.id===S_HR.activeRoomId);
+  if(!activeRoom){toast('강의실 선택 필요','err');return;}
+  const matchedRoom=(d.rooms||[]).find(r=>r.name===activeRoom.name);
+  if(!matchedRoom){toast('매칭되는 강의실 없음','err');return;}
+  if(!confirm(`"${d.name||d.examType}"의 ${activeRoom.name} 배열(${(matchedRoom.cells||[]).filter(c=>c.state==='active').length}석)을 가져오시겠어요?\n\n현재 ${activeRoom.name} 배열은 교체되고 자동 백업 스냅샷이 생성됩니다.\n명단·성별 구역은 가져오지 않습니다 (배열만).`)) return;
+  try{
+    await HR_SNAPSHOTS.add({
+      name:`자동백업 (모의고사 배열 가져오기 전) - ${new Date().toLocaleString('ko-KR')}`,
+      roomId:activeRoom.id, roomName:activeRoom.name,
+      rooms:JSON.parse(JSON.stringify(S_HR.rooms)),
+      students:JSON.parse(JSON.stringify(S_HR.students)),
+      groupMappings:JSON.parse(JSON.stringify(S_HR.groupMappings)),
+      banColorMap:{...S_HR.banColorMap},
+      createdAt:Date.now(), createdBy:_currentUser?.email||'', autoBackup:true
+    });
+    const newCells=JSON.parse(JSON.stringify(matchedRoom.cells));
+    newCells.forEach(c=>{delete c.gender;delete c.zoneBan;});
+    activeRoom.rows=matchedRoom.rows;
+    activeRoom.cols=matchedRoom.cols;
+    activeRoom.cells=newCells;
+    S_HR.students.forEach(s=>{if(s.고사장===activeRoom.id) s.자리=0;});
+    hrMarkDirty();
+    await saveHR();
+    closeModal('hr-snap-list-modal');
+    renderHRMain();
+    toast('✅ 배열 가져오기 완료','ok');
+  }catch(e){
+    toast('가져오기 실패: '+e.message,'err');
+  }
+}
+
+/* ═══ 담임시간 강의실 관리 ═══ */
+function openHRRoomManage(){
+  renderHRRoomManage();
+  openModal('hr-room-manage-modal');
+}
+function renderHRRoomManage(){
+  const el=document.getElementById('hr-room-manage-content');
+  if(!el) return;
+  const roomsHtml=S_HR.rooms.map(r=>{
+    const activeCnt=(r.cells||[]).filter(c=>c.state==='active').length;
+    const stuCnt=S_HR.students.filter(s=>s.고사장===r.id).length;
+    const canDelete=S_HR.rooms.length>1;
+    return `<div style="padding:10px 12px;border:1px solid var(--sl200);border-radius:7px;margin-bottom:6px;display:flex;align-items:center;gap:8px">
+      <input type="text" value="${escapeHtml(r.name)}" onchange="hrRenameRoom('${r.id}', this.value)" style="flex:1;padding:6px 8px;border:1px solid var(--sl200);border-radius:4px;font-family:inherit;font-weight:700;font-size:12px">
+      <span style="font-size:10px;color:var(--sl500)">${r.rows}×${r.cols}</span>
+      <span style="font-size:10px;color:var(--sl500)">· 활성 ${activeCnt}</span>
+      <span style="font-size:10px;color:var(--sl500)">· 학생 ${stuCnt}</span>
+      <button class="btn btn-ghost btn-sm" onclick="hrDeleteRoom('${r.id}')" ${canDelete?'':'disabled'} style="color:${canDelete?'var(--err)':'var(--sl300)'}"><i data-lucide="trash-2" style="width:11px;height:11px"></i></button>
+    </div>`;
+  }).join('');
+  el.innerHTML=`
+    ${roomsHtml||'<div style="padding:20px;color:var(--sl400);text-align:center">강의실 없음</div>'}
+    <div style="border-top:1px solid var(--sl200);margin-top:14px;padding-top:14px">
+      <div style="font-size:11px;font-weight:700;color:var(--sl600);margin-bottom:8px">새 강의실 추가</div>
+      <div style="display:flex;gap:6px">
+        <input type="text" id="hr-new-room-name" placeholder="강의실 이름 (예: 교실 A)" style="flex:1;padding:7px 10px;border:1px solid var(--sl200);border-radius:6px;font-family:inherit">
+        <input type="number" id="hr-new-room-rows" value="5" min="1" max="20" style="width:60px;padding:7px 10px;border:1px solid var(--sl200);border-radius:6px;font-family:inherit">
+        <input type="number" id="hr-new-room-cols" value="6" min="1" max="20" style="width:60px;padding:7px 10px;border:1px solid var(--sl200);border-radius:6px;font-family:inherit">
+        <button class="btn btn-peri btn-sm" onclick="hrAddRoom()">추가</button>
       </div>
     </div>
   `;
-  renderModeSwitchButton();
   if(window.lucide) lucide.createIcons();
+}
+function hrRenameRoom(id,name){
+  const r=S_HR.rooms.find(x=>x.id===id); if(!r||!name.trim()) return;
+  r.name=name.trim(); hrMarkDirty(); saveHR(); renderHRMain();
+}
+function hrAddRoom(){
+  const name=document.getElementById('hr-new-room-name').value.trim();
+  const rows=+document.getElementById('hr-new-room-rows').value||5;
+  const cols=+document.getElementById('hr-new-room-cols').value||6;
+  if(!name){toast('이름 입력','err');return;}
+  if(S_HR.rooms.some(r=>r.name===name)){toast('중복된 이름','err');return;}
+  const room=makeHRRoomDefault(name);
+  room.rows=rows; room.cols=cols;
+  room.cells=[]; let n=1;
+  for(let r=0;r<rows;r++) for(let c=0;c<cols;c++){room.cells.push({r,c,state:'active',n,dn:n});n++;}
+  S_HR.rooms.push(room);
+  hrMarkDirty(); saveHR(); renderHRRoomManage(); renderHRMain();
+  document.getElementById('hr-new-room-name').value='';
+  toast(`강의실 "${name}" 추가됨`,'ok');
+}
+function hrDeleteRoom(id){
+  if(S_HR.rooms.length<=1){toast('마지막 강의실은 삭제 불가','err');return;}
+  const room=S_HR.rooms.find(r=>r.id===id); if(!room) return;
+  const stuCnt=S_HR.students.filter(s=>s.고사장===id).length;
+  if(!confirm(`"${room.name}" 삭제? ${stuCnt?`(이 강의실 ${stuCnt}명이 미배정 상태로 돌아갑니다)`:''}`)) return;
+  S_HR.rooms=S_HR.rooms.filter(r=>r.id!==id);
+  S_HR.students.forEach(s=>{if(s.고사장===id){s.고사장=null;s.자리=0;}});
+  S_HR.groupMappings=S_HR.groupMappings.filter(m=>m.roomId!==id);
+  if(S_HR.activeRoomId===id) S_HR.activeRoomId=S_HR.rooms[0].id;
+  hrMarkDirty(); saveHR(); renderHRRoomManage(); renderHRMain();
+}
+
+/* ═══ 담임시간 배열 편집 (간이) ═══ */
+function openHREditLayout(){
+  toast('배열 편집은 강의실 관리 모달에서 행/열 조정으로 (고급 편집은 다음 업데이트)','');
+  openHRRoomManage();
 }
 
 /* 모드 다시 선택 (랜딩으로 복귀) */
