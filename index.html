@@ -2004,14 +2004,14 @@ body{
           <label style="display:flex;align-items:center;gap:8px;padding:9px 11px;border:1.5px solid var(--teal);background:var(--teal-50);border-radius:7px;cursor:pointer">
             <input type="radio" name="hr-print-mode" value="announce" checked>
             <div style="flex:1">
-              <div style="font-size:12px;font-weight:800">📢 학생 공지용</div>
+              <div style="font-size:12px;font-weight:800">📢 남녀구역만 공지</div>
               <div style="font-size:10px;color:var(--sl500)">큰 좌석번호 · 구역 색상 · 칠판 위</div>
             </div>
           </label>
           <label style="display:flex;align-items:center;gap:8px;padding:9px 11px;border:1.5px solid var(--sl200);background:#fff;border-radius:7px;cursor:pointer">
             <input type="radio" name="hr-print-mode" value="check">
             <div style="flex:1">
-              <div style="font-size:12px;font-weight:800">👩‍🏫 담임 확인용</div>
+              <div style="font-size:12px;font-weight:800">📋 공지용</div>
               <div style="font-size:10px;color:var(--sl500)">좌석번호 · 반 · 학번 · 이름 · 칠판 위</div>
             </div>
           </label>
@@ -2035,12 +2035,12 @@ body{
           <label id="hr-print-notice-wrap" style="display:flex;align-items:center;gap:6px;font-size:12px"><input type="checkbox" id="hr-print-notice" checked> "자유 착석" 안내</label>
         </div>
       </div>
-      <!-- 섹션 3: 담임 확인용 전용 (개인정보) -->
+      <!-- 섹션 3: 학생 이름 (공지용/담임용 전용) -->
       <div id="hr-print-check-only" style="margin-bottom:12px">
-        <div style="font-size:11px;font-weight:800;color:var(--sl600);margin-bottom:6px;display:flex;align-items:center;gap:5px"><span style="width:3px;height:12px;background:#f59e0b;border-radius:2px"></span>담임용 · 개인정보</div>
-        <div style="display:grid;gap:5px;padding:8px;background:#fffbeb;border:1px solid #fcd34d;border-radius:7px">
-          <label style="display:flex;align-items:center;gap:6px;font-size:12px"><input type="checkbox" id="hr-print-name" checked> 학생명 표시</label>
-          <label style="display:flex;align-items:center;gap:6px;font-size:12px"><input type="checkbox" id="hr-print-mask-name"> 🔒 이름 마스킹 (홍길동 → 홍○동)</label>
+        <div style="font-size:11px;font-weight:800;color:var(--sl600);margin-bottom:6px;display:flex;align-items:center;gap:5px"><span style="width:3px;height:12px;background:#f59e0b;border-radius:2px"></span>학생 이름</div>
+        <div style="padding:8px 10px;background:#fffbeb;border:1px solid #fcd34d;border-radius:7px">
+          <label style="display:flex;align-items:center;gap:6px;font-size:12px"><input type="checkbox" id="hr-print-mask-name" checked> 🔒 이름 마스킹 (홍길동 → 홍○동)</label>
+          <div style="font-size:10px;color:#92400e;margin-top:4px;padding-left:22px">해제 시 전체 이름 표시 (홍길동)</div>
         </div>
       </div>
     </div>
@@ -4279,8 +4279,9 @@ async function doHRPrint(){
   const isFlipped=(mode==='check-flip');
   const showZoneColor=document.getElementById('hr-print-zone-color').checked;
   const showSeatNo=document.getElementById('hr-print-seat-no').checked;
-  const showName=isCheckMode?document.getElementById('hr-print-name').checked:false;
-  const maskName=isCheckMode?document.getElementById('hr-print-mask-name').checked:false;
+  // 공지용·담임용에선 항상 이름 표시, 마스킹 여부만 사용자 선택 (기본 ON)
+  const showName=isCheckMode;
+  const maskName=isCheckMode?(document.getElementById('hr-print-mask-name')?.checked??true):false;
   const showRoomNotice=document.getElementById('hr-print-include-notice').checked;
   const showNotice=document.getElementById('hr-print-notice').checked;
   const showLegend=document.getElementById('hr-print-legend').checked;
