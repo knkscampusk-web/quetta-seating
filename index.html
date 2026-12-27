@@ -2902,6 +2902,11 @@ let S_HR={
   notice:{student:''},  // 담임시간 공지 (학생용 하나만)
 };
 let _hrDirty=false;  // 담임시간 변경 플래그
+let _hrEditMode=false;      // 담임시간 배열 편집 모드 (좌석 활성/비활성/공백 토글)
+let _hrEditDirty=false;     // 배열 편집 중 저장 안 된 변경
+let _hrEditOrigRooms=null;  // 배열 편집 진입 시 원본 백업
+let _hrZoneEditMode=false;  // 담임시간 구역 편집 모드 (자동 분리 후 수동 조정)
+let _hrZonePaint='';        // 현재 선택된 구역 페인트 ('M','F','반이름','')
 
 // 현재 모의고사의 공지 가져오기/세팅
 function getCurrentNotice(){
@@ -3228,7 +3233,7 @@ function renderHRMain(){
     <!-- 담임시간 강의실 바 -->
     <div class="room-bar hr-room-bar" style="display:flex;gap:4px;padding:10px 16px;background:#fff;border-bottom:1px solid var(--sl200);overflow-x:auto;flex-wrap:wrap">
       ${roomTabsHtml}
-      <button class="btn btn-ghost btn-sm" style="margin-left:auto" onclick="openHRGroupMapping()" title="반 그룹 매핑"><i data-lucide="users-round"></i> 반 매핑</button>
+      ${_adminMode?`<button class="btn btn-ghost btn-sm" style="margin-left:auto" onclick="openHRGroupMapping()" title="반 그룹 매핑 (관리자 전용)"><i data-lucide="users-round"></i> 반 매핑</button>`:''}
     </div>
     <!-- 인포 바 -->
     <div class="info-bar" style="padding:10px 16px;background:#fff;border-bottom:1px solid var(--sl200);display:flex;align-items:center;gap:10px;flex-wrap:wrap">
@@ -3239,21 +3244,42 @@ function renderHRMain(){
       <span style="font-size:12px">좌석 <b>${activeSeatCount}</b>석</span>
       ${mappedBans.length?`<span style="color:var(--sl300)">|</span><span style="font-size:11px;color:var(--sl500)">매핑된 반:</span>${mappedBans.map(bn=>{const bg=S_HR.banColorMap[bn]||'#e0e7ff';const tc=(typeof hrTextColorFor==='function')?hrTextColorFor(bg):'#334155';return `<span class="hr-ban-chip" style="padding:2px 7px;border-radius:4px;background:${bg};color:${tc};font-weight:700;font-size:11px">${escapeHtml(bn)}</span>`;}).join('')}`:''}
       <div style="flex:1"></div>
-      <button class="btn btn-teal btn-sm" onclick="openHRUpload()"><i data-lucide="upload"></i> 명단 업로드</button>
-      <button class="btn btn-peri btn-sm" onclick="openHRAutoZone()"><i data-lucide="users"></i> 자동 구역 분리</button>
-      <button class="btn btn-ghost btn-sm" onclick="hrAutoAssign()" title="매핑된 반 기준 자동 배정"><i data-lucide="sparkles"></i> 자동 배정</button>
-      <button class="btn btn-ghost btn-sm" onclick="hrPrint()"><i data-lucide="printer"></i> 인쇄</button>
-      <button class="btn btn-ghost btn-sm" onclick="openHREditLayout()"><i data-lucide="layout-grid"></i> 배열 편집</button>
-      <button class="btn ${_hrDirty?'btn-teal':'btn-ghost'} btn-sm" onclick="openHRSnapSave()" title="${_hrDirty?'저장 안 된 변경':'현재 배치 저장'}"><i data-lucide="camera"></i> 저장${_hrDirty?' <span style="display:inline-block;width:6px;height:6px;border-radius:50%;background:#fff;margin-left:3px"></span>':''}</button>
-      <button class="btn btn-ghost btn-sm" onclick="openHRSnapList()"><i data-lucide="archive"></i> 지난 배치</button>
+      <button class="btn btn-teal btn-sm" onclick="openHRUpload()"${(_hrEditMode||_hrZoneEditMode)?' disabled':''}><i data-lucide="upload"></i> 명단 업로드</button>
+      <button class="btn btn-peri btn-sm" onclick="openHRAutoZone()"${(_hrEditMode||_hrZoneEditMode)?' disabled':''}><i data-lucide="users"></i> 자동 구역 분리</button>
+      <button class="btn ${_hrZoneEditMode?'btn-warn':'btn-ghost'} btn-sm" onclick="toggleHRZoneEditMode()" title="자동 분리 후 수동 조정"${_hrEditMode?' disabled':''}><i data-lucide="${_hrZoneEditMode?'x':'palette'}"></i> ${_hrZoneEditMode?'구역 편집 종료':'구역 편집'}</button>
+      <button class="btn btn-ghost btn-sm" onclick="hrAutoAssign()" title="매핑된 반 기준 자동 배정"${(_hrEditMode||_hrZoneEditMode)?' disabled':''}><i data-lucide="sparkles"></i> 자동 배정</button>
+      <button class="btn btn-ghost btn-sm" onclick="hrPrint()"${(_hrEditMode||_hrZoneEditMode)?' disabled':''}><i data-lucide="printer"></i> 인쇄</button>
+      <button class="btn ${_hrEditMode?'btn-warn':'btn-ghost'} btn-sm" onclick="toggleHREditMode()" title="좌석 사용/공백/없음 토글"${_hrZoneEditMode?' disabled':''}><i data-lucide="${_hrEditMode?'x':'layout-grid'}"></i> ${_hrEditMode?'편집 종료':'배열 편집'}</button>
+      ${_hrEditMode?`<button class="btn btn-teal btn-sm" onclick="hrEditSaveLayout()"><i data-lucide="save"></i> 배열 저장${_hrEditDirty?' <span style="display:inline-block;width:6px;height:6px;border-radius:50%;background:#fff;margin-left:3px"></span>':''}</button>`:''}
+      <button class="btn ${_hrDirty?'btn-teal':'btn-ghost'} btn-sm" onclick="openHRSnapSave()" title="${_hrDirty?'저장 안 된 변경':'현재 배치 저장'}"${(_hrEditMode||_hrZoneEditMode)?' disabled':''}><i data-lucide="camera"></i> 저장${_hrDirty?' <span style="display:inline-block;width:6px;height:6px;border-radius:50%;background:#fff;margin-left:3px"></span>':''}</button>
+      <button class="btn btn-ghost btn-sm" onclick="openHRSnapList()"${(_hrEditMode||_hrZoneEditMode)?' disabled':''}><i data-lucide="archive"></i> 지난 배치</button>
     </div>
+    ${_hrEditMode?`
+    <!-- 배열 편집 안내 바 -->
+    <div style="padding:10px 16px;background:linear-gradient(135deg,#fef3c7,#fde68a);border-bottom:1px solid #fcd34d;display:flex;align-items:center;gap:10px;font-size:12px;color:#78350f">
+      <i data-lucide="layout-grid" style="width:14px;height:14px"></i>
+      <b>배열 편집 모드</b>
+      <span>좌석을 클릭하면 <b>사용(흰색) → 공백(회색) → 없음(점선)</b> 순으로 전환됩니다.</span>
+      <span style="color:#92400e">·  완료 후 반드시 <b>[배열 저장]</b> 눌러주세요 (끄면 변경사항 사라짐)</span>
+    </div>`:''}
+    ${_hrZoneEditMode?`
+    <!-- 구역 편집 팔레트 바 -->
+    <div style="padding:10px 16px;background:linear-gradient(135deg,#ede9fe,#ddd6fe);border-bottom:1px solid #c4b5fd;display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+      <i data-lucide="palette" style="width:14px;height:14px;color:#5b21b6"></i>
+      <b style="font-size:12px;color:#5b21b6">페인트 선택:</b>
+      <button onclick="hrSetZonePaint('M')" style="padding:4px 10px;border:2px solid ${_hrZonePaint==='M'?'#1e40af':'#93c5fd'};background:${_hrZonePaint==='M'?'#dbeafe':'#eff6ff'};border-radius:5px;cursor:pointer;font-size:11px;font-weight:700;color:#1e3a8a">남 (M)</button>
+      <button onclick="hrSetZonePaint('F')" style="padding:4px 10px;border:2px solid ${_hrZonePaint==='F'?'#9d174d':'#f9a8d4'};background:${_hrZonePaint==='F'?'#fce7f3':'#fdf2f8'};border-radius:5px;cursor:pointer;font-size:11px;font-weight:700;color:#831843">여 (F)</button>
+      ${(S_HR.groupMappings.filter(m=>m.roomId===activeRoom.id).map(m=>{const tc=(typeof hrTextColorFor==='function')?hrTextColorFor(m.color||'#e0e7ff'):'#334155';return `<button onclick="hrSetZonePaint('${escapeHtml(m.banName)}')" style="padding:4px 10px;border:2px solid ${_hrZonePaint===m.banName?'#111':m.color||'#e5e7eb'};background:${m.color||'#e0e7ff'};border-radius:5px;cursor:pointer;font-size:11px;font-weight:700;color:${tc}">${escapeHtml(m.banName)}</button>`;}).join(''))}
+      <button onclick="hrSetZonePaint('NONE')" style="padding:4px 10px;border:2px solid ${_hrZonePaint==='NONE'?'#111':'#cbd5e1'};background:${_hrZonePaint==='NONE'?'#f1f5f9':'#fff'};border-radius:5px;cursor:pointer;font-size:11px;font-weight:700;color:#334155">⊘ 지우기</button>
+      <span style="margin-left:auto;font-size:11px;color:#5b21b6">💡 좌석을 클릭하거나 드래그로 여러 칸 한번에 칠하기</span>
+    </div>`:''}
     <!-- 메인 영역 -->
     <div class="room-layout" style="display:flex;gap:16px;padding:14px">
       <div class="seat-area" style="flex:1">
         <div class="board" style="max-width:${(72+3)*activeRoom.cols}px;margin:0 auto 10px">칠 판</div>
         <div class="seat-grid" style="grid-template-columns:${hrGetColTpl(activeRoom)}">${renderHRSeats(activeRoom)}</div>
       </div>
-      ${renderHRUnassignedSidebar(activeRoom)}
+      ${(_hrEditMode||_hrZoneEditMode)?'':renderHRUnassignedSidebar(activeRoom)}
     </div>
   `;
   if(window.lucide) lucide.createIcons();
@@ -3267,17 +3293,20 @@ function hrGetColTpl(room){
 
 function renderHRSeats(room){
   const cells=[...room.cells].sort((a,b)=>a.r-b.r||a.c-b.c);
+  const inEdit=_hrEditMode; const inZoneEdit=_hrZoneEditMode;
   return cells.map(cell=>{
     const st=cell.state||'active';
+    const key=`${cell.r}_${cell.c}`;
+    const editEvt=inEdit?`onclick="hrCycleSeatState('${key}')"`:'';
+    const zoneEvt=inZoneEdit?`onmousedown="hrSeatMouseDown('${key}',event)" onmouseenter="hrSeatMouseEnter('${key}',event)"`:'';
     if(st==='void'){
-      return `<div class="seat" style="background:transparent;border:1.5px dashed var(--sl300);width:calc(var(--seat-w)*0.5)"><div class="body" style="color:var(--sl400);font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center">없음</div></div>`;
+      return `<div class="seat" style="background:transparent;border:1.5px dashed var(--sl300);width:calc(var(--seat-w)*0.5);${inEdit?'cursor:pointer;':''}" ${editEvt}><div class="body" style="color:var(--sl400);font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center">없음</div></div>`;
     }
     if(st==='blocked'){
-      return `<div class="seat blocked"><div class="top"><div class="seat-no">${cell.dn??''}</div></div><div class="body"></div></div>`;
+      return `<div class="seat blocked" style="${inEdit?'cursor:pointer;':''}" ${editEvt}><div class="top"><div class="seat-no">${cell.dn??''}</div></div><div class="body"></div></div>`;
     }
     // 활성 — 학생 있으면 표시
     const stu=S_HR.students.find(s=>s.고사장===room.id && +s.자리===cell.n);
-    const zone=cell.gender||cell.zoneBan||'';
     let bgColor='';
     let borderColor='';
     if(cell.gender==='M'){bgColor='#eff6ff';borderColor='#93c5fd';}
@@ -3286,13 +3315,16 @@ function renderHRSeats(room){
       bgColor=S_HR.banColorMap[cell.zoneBan]+'30';  // 반 색상 투명
       borderColor=S_HR.banColorMap[cell.zoneBan];
     }
-    const styleAttr=bgColor?`style="background:${bgColor};${borderColor?`border-color:${borderColor};`:''}"`:'';
+    const extraStyle=(inEdit||inZoneEdit)?'cursor:pointer;user-select:none;':'';
+    const styleAttr=`style="${bgColor?`background:${bgColor};${borderColor?`border-color:${borderColor};`:''}`:''}${extraStyle}"`;
     const bodyContent=stu?`
       <div style="font-size:9px;color:var(--sl500);font-weight:700">${escapeHtml(stu.반||'')}</div>
       <div style="font-size:10px;color:var(--sl500)">${escapeHtml(String(stu.학번||''))}</div>
       <div style="font-weight:800;font-size:12px;color:var(--ink)">${escapeHtml(stu.이름||'')}</div>
     `:'<div style="color:var(--sl400);font-size:10px">·</div>';
-    return `<div class="seat" ${styleAttr} onclick="hrSeatClick('${cell.r}_${cell.c}', event)" ondragover="event.preventDefault()" ondrop="hrSeatDrop(event, '${cell.r}_${cell.c}')" data-cell="${cell.r}_${cell.c}">
+    // 편집 모드에선 drag/drop/일반 클릭 비활성화
+    const defaultEvt=(!inEdit&&!inZoneEdit)?`onclick="hrSeatClick('${key}', event)" ondragover="event.preventDefault()" ondrop="hrSeatDrop(event, '${key}')"`:'';
+    return `<div class="seat" ${styleAttr} ${defaultEvt} ${editEvt} ${zoneEvt} data-cell="${key}">
       <div class="top"><div class="seat-no">${cell.dn??''}</div></div>
       <div class="body" style="padding:2px;text-align:center">${bodyContent}</div>
     </div>`;
@@ -3380,8 +3412,26 @@ function hrSidebarDragStart(e,stuIdx){
 }
 
 function hrSeatClick(cellKey,e){
-  // 좌석 클릭 — 추후 학생 정보 팝업 (Phase C 기본 버전은 간단히)
+  // 배열 편집 모드: 좌석 상태 순환
+  if(_hrEditMode){ hrCycleSeatState(cellKey); return; }
+  // 구역 편집 모드: 선택된 페인트 적용
+  if(_hrZoneEditMode){ hrPaintSeatZone(cellKey); return; }
+  // 추후 학생 정보 팝업 (기본 모드)
 }
+/* 구역 편집 모드 — 드래그로 여러 칸 한번에 칠하기 */
+let _hrZonePainting=false;
+function hrSeatMouseDown(cellKey,e){
+  if(!_hrZoneEditMode) return;
+  if(e.button!==0) return;
+  _hrZonePainting=true;
+  hrPaintSeatZone(cellKey);
+}
+function hrSeatMouseEnter(cellKey,e){
+  if(!_hrZoneEditMode || !_hrZonePainting) return;
+  hrPaintSeatZone(cellKey);
+}
+function hrSeatMouseUp(){ _hrZonePainting=false; }
+window.addEventListener('mouseup', hrSeatMouseUp);
 
 function hrSeatDrop(e, cellKey){
   e.preventDefault();
@@ -3536,6 +3586,7 @@ function hrTextColorFor(bg){
   return luma<140 ? '#ffffff' : '#0f172a';
 }
 function openHRGroupMapping(){
+  if(!_adminMode){toast('반 매핑은 관리자 전용입니다','err');return;}
   renderHRGroupMapping();
   openModal('hr-group-mapping-modal');
 }
@@ -4439,9 +4490,96 @@ async function openHRRosterReset(){
   }
 }
 
-function openHREditLayout(){
-  toast('배열 편집은 공통 강의실 관리에서 (관리자 메뉴 → 강의실 관리)','');
-  openRoomManage();
+/* 담임시간 배열 편집 토글 (담임도 가능) */
+function toggleHREditMode(){
+  if(!S_HR.activeRoomId){toast('강의실을 먼저 선택하세요','err');return;}
+  if(_hrZoneEditMode){toast('구역 편집 모드를 먼저 종료하세요','err');return;}
+  if(_hrEditMode){
+    if(_hrEditDirty){
+      if(!confirm('⚠ 저장되지 않은 배열 변경사항이 있습니다.\n\n[확인]: 변경사항 버리고 종료\n[취소]: 편집 계속')) return;
+      if(_hrEditOrigRooms) S_HR.rooms=JSON.parse(JSON.stringify(_hrEditOrigRooms));
+    }
+    _hrEditMode=false; _hrEditDirty=false; _hrEditOrigRooms=null;
+    renderHRMain();
+    return;
+  }
+  _hrEditMode=true; _hrEditDirty=false;
+  _hrEditOrigRooms=JSON.parse(JSON.stringify(S_HR.rooms));
+  toast('✏ 배열 편집 시작 — 좌석을 클릭하면 사용↔공백↔없음 순환, [💾 저장] 눌러 적용','');
+  renderHRMain();
+}
+/* 담임시간 좌석 상태 순환 (active → blocked → void → active) */
+function hrCycleSeatState(cellKey){
+  if(!_hrEditMode) return;
+  const [r,c]=cellKey.split('_').map(Number);
+  const room=S_HR.rooms.find(rm=>rm.id===S_HR.activeRoomId);
+  if(!room) return;
+  const cell=room.cells.find(x=>x.r===r && x.c===c);
+  if(!cell) return;
+  // 학생이 배정된 활성 좌석을 blocked/void로 바꾸려 하면 경고
+  const stu=S_HR.students.find(s=>s.고사장===room.id && +s.자리===cell.n);
+  const cur=cell.state||'active';
+  if(stu && cur==='active'){
+    if(!confirm(`이 좌석에 "${stu.이름}" 학생이 배정돼 있습니다.\n상태를 바꾸면 해당 학생은 미배정으로 돌아갑니다.\n계속할까요?`)) return;
+    stu.자리=0;
+  }
+  const next=cur==='active'?'blocked':cur==='blocked'?'void':'active';
+  cell.state=next;
+  _hrEditDirty=true;
+  renderHRMain();
+}
+/* 담임시간 배열 편집 저장 */
+async function hrEditSaveLayout(){
+  if(!_hrEditMode) return;
+  try{
+    await saveHR();
+    _hrEditDirty=false; _hrEditMode=false; _hrEditOrigRooms=null;
+    toast('💾 배열 저장 완료','ok');
+    writeLog('담임시간 배열 저장',S_HR.rooms.find(r=>r.id===S_HR.activeRoomId)?.name||'');
+    renderHRMain();
+  }catch(e){toast('저장 실패: '+e.message,'err');}
+}
+/* 담임시간 구역 편집 모드 토글 (자동 구역 분리 후 수동 조정) */
+function toggleHRZoneEditMode(){
+  if(!S_HR.activeRoomId){toast('강의실을 먼저 선택하세요','err');return;}
+  if(_hrEditMode){toast('배열 편집 모드를 먼저 종료하세요','err');return;}
+  if(_hrZoneEditMode){
+    _hrZoneEditMode=false; _hrZonePaint='';
+    renderHRMain();
+    toast('🎨 구역 편집 종료','');
+    return;
+  }
+  _hrZoneEditMode=true;
+  // 기본 페인트: 'M'
+  _hrZonePaint='M';
+  toast('🎨 구역 편집 시작 — 상단 팔레트에서 색 선택 후 좌석 클릭(드래그 가능)','');
+  renderHRMain();
+}
+/* 구역 페인트 선택 */
+function hrSetZonePaint(v){
+  _hrZonePaint=v;
+  renderHRMain();
+}
+/* 좌석에 구역 페인트 적용 */
+function hrPaintSeatZone(cellKey){
+  if(!_hrZoneEditMode) return;
+  const [r,c]=cellKey.split('_').map(Number);
+  const room=S_HR.rooms.find(rm=>rm.id===S_HR.activeRoomId);
+  if(!room) return;
+  const cell=room.cells.find(x=>x.r===r && x.c===c);
+  if(!cell || cell.state!=='active') return;
+  // 페인트 적용
+  const p=_hrZonePaint||'';
+  if(p==='' || p==='NONE'){
+    delete cell.gender; delete cell.zoneBan;
+  } else if(p==='M' || p==='F'){
+    cell.gender=p; delete cell.zoneBan;
+  } else {
+    cell.zoneBan=p; delete cell.gender;
+  }
+  hrMarkDirty();
+  // 렌더만 다시 (전체 redraw)
+  renderHRMain();
 }
 
 /* 모드 다시 선택 (랜딩으로 복귀) */
