@@ -1852,6 +1852,14 @@ body{
         <b>필수 컬럼:</b> 반 · 이름 · 학번 (권장: 반코드 · 성별)<br>
         반이 그룹 매핑돼 있으면 자동으로 해당 강의실에 배치됩니다.
       </div>
+      <!-- 양식 다운로드 -->
+      <div style="margin-bottom:12px;padding:10px 12px;background:#fef9c3;border:1px solid #fde047;border-radius:7px;display:flex;align-items:center;gap:10px">
+        <i data-lucide="file-spreadsheet" style="width:16px;height:16px;color:#854d0e;flex-shrink:0"></i>
+        <div style="flex:1;font-size:11px;color:#854d0e;line-height:1.5">
+          <b>양식 파일 다운로드</b><br>엑셀 양식을 받아 명단을 채워 넣어 업로드하세요.
+        </div>
+        <button class="btn btn-ghost btn-sm" style="flex-shrink:0" onclick="downloadHRTemplate()"><i data-lucide="download" style="width:11px;height:11px"></i> 양식 다운로드</button>
+      </div>
       <div style="margin-bottom:12px">
         <label style="font-size:11px;font-weight:700;color:var(--sl600);margin-bottom:6px;display:block">업로드 범위</label>
         <label style="display:flex;align-items:center;gap:6px;padding:8px 10px;border:1px solid var(--sl200);border-radius:6px;margin-bottom:5px;cursor:pointer">
@@ -3262,17 +3270,31 @@ function renderHRMain(){
       <span>좌석을 클릭하면 <b>사용(흰색) → 공백(회색) → 없음(점선)</b> 순으로 전환됩니다.</span>
       <span style="color:#92400e">·  완료 후 반드시 <b>[배열 저장]</b> 눌러주세요 (끄면 변경사항 사라짐)</span>
     </div>`:''}
-    ${_hrZoneEditMode?`
-    <!-- 구역 편집 팔레트 바 -->
+    ${_hrZoneEditMode?(()=>{
+      // 실시간 카운팅
+      const zoneCounts={M:0,F:0,NONE:0};
+      const mapped=S_HR.groupMappings.filter(m=>m.roomId===activeRoom.id);
+      mapped.forEach(m=>zoneCounts[m.banName]=0);
+      activeRoom.cells.forEach(c=>{
+        if(c.state!=='active') return;
+        if(c.gender==='M') zoneCounts.M++;
+        else if(c.gender==='F') zoneCounts.F++;
+        else if(c.zoneBan && zoneCounts[c.zoneBan]!==undefined) zoneCounts[c.zoneBan]++;
+        else zoneCounts.NONE++;
+      });
+      const totalActive=activeRoom.cells.filter(c=>c.state==='active').length;
+      return `
+    <!-- 구역 편집 팔레트 바 (카운팅 포함) -->
     <div style="padding:10px 16px;background:linear-gradient(135deg,#ede9fe,#ddd6fe);border-bottom:1px solid #c4b5fd;display:flex;align-items:center;gap:8px;flex-wrap:wrap">
       <i data-lucide="palette" style="width:14px;height:14px;color:#5b21b6"></i>
-      <b style="font-size:12px;color:#5b21b6">페인트 선택:</b>
-      <button onclick="hrSetZonePaint('M')" style="padding:4px 10px;border:2px solid ${_hrZonePaint==='M'?'#1e40af':'#93c5fd'};background:${_hrZonePaint==='M'?'#dbeafe':'#eff6ff'};border-radius:5px;cursor:pointer;font-size:11px;font-weight:700;color:#1e3a8a">남 (M)</button>
-      <button onclick="hrSetZonePaint('F')" style="padding:4px 10px;border:2px solid ${_hrZonePaint==='F'?'#9d174d':'#f9a8d4'};background:${_hrZonePaint==='F'?'#fce7f3':'#fdf2f8'};border-radius:5px;cursor:pointer;font-size:11px;font-weight:700;color:#831843">여 (F)</button>
-      ${(S_HR.groupMappings.filter(m=>m.roomId===activeRoom.id).map(m=>{const tc=(typeof hrTextColorFor==='function')?hrTextColorFor(m.color||'#e0e7ff'):'#334155';return `<button onclick="hrSetZonePaint('${escapeHtml(m.banName)}')" style="padding:4px 10px;border:2px solid ${_hrZonePaint===m.banName?'#111':m.color||'#e5e7eb'};background:${m.color||'#e0e7ff'};border-radius:5px;cursor:pointer;font-size:11px;font-weight:700;color:${tc}">${escapeHtml(m.banName)}</button>`;}).join(''))}
-      <button onclick="hrSetZonePaint('NONE')" style="padding:4px 10px;border:2px solid ${_hrZonePaint==='NONE'?'#111':'#cbd5e1'};background:${_hrZonePaint==='NONE'?'#f1f5f9':'#fff'};border-radius:5px;cursor:pointer;font-size:11px;font-weight:700;color:#334155">⊘ 지우기</button>
-      <span style="margin-left:auto;font-size:11px;color:#5b21b6">💡 좌석을 클릭하거나 드래그로 여러 칸 한번에 칠하기</span>
-    </div>`:''}
+      <b style="font-size:12px;color:#5b21b6">페인트:</b>
+      <button onclick="hrSetZonePaint('M')" style="padding:4px 10px;border:2px solid ${_hrZonePaint==='M'?'#1e40af':'#93c5fd'};background:${_hrZonePaint==='M'?'#dbeafe':'#eff6ff'};border-radius:5px;cursor:pointer;font-size:11px;font-weight:700;color:#1e3a8a">남 (M) · <span style="color:#1e40af">${zoneCounts.M}칸</span></button>
+      <button onclick="hrSetZonePaint('F')" style="padding:4px 10px;border:2px solid ${_hrZonePaint==='F'?'#9d174d':'#f9a8d4'};background:${_hrZonePaint==='F'?'#fce7f3':'#fdf2f8'};border-radius:5px;cursor:pointer;font-size:11px;font-weight:700;color:#831843">여 (F) · <span style="color:#9d174d">${zoneCounts.F}칸</span></button>
+      ${(mapped.map(m=>{const tc=(typeof hrTextColorFor==='function')?hrTextColorFor(m.color||'#e0e7ff'):'#334155';return `<button onclick="hrSetZonePaint('${escapeHtml(m.banName)}')" style="padding:4px 10px;border:2px solid ${_hrZonePaint===m.banName?'#111':m.color||'#e5e7eb'};background:${m.color||'#e0e7ff'};border-radius:5px;cursor:pointer;font-size:11px;font-weight:700;color:${tc}">${escapeHtml(m.banName)} · ${zoneCounts[m.banName]||0}칸</button>`;}).join(''))}
+      <button onclick="hrSetZonePaint('NONE')" style="padding:4px 10px;border:2px solid ${_hrZonePaint==='NONE'?'#111':'#cbd5e1'};background:${_hrZonePaint==='NONE'?'#f1f5f9':'#fff'};border-radius:5px;cursor:pointer;font-size:11px;font-weight:700;color:#334155">⊘ 지우기 · ${zoneCounts.NONE}칸</button>
+      <span style="margin-left:auto;font-size:11px;color:#5b21b6">총 ${totalActive}칸 · 💡 클릭 또는 드래그</span>
+      <button onclick="hrResetAllZones()" style="padding:4px 10px;border:1.5px solid #dc2626;background:#fff;color:#dc2626;border-radius:5px;cursor:pointer;font-size:11px;font-weight:700" title="이 강의실의 모든 구역 초기화"><i data-lucide="rotate-ccw" style="width:11px;height:11px;vertical-align:-2px"></i> 전체 리셋</button>
+    </div>`;})():''}
     <!-- 메인 영역 -->
     <div class="room-layout" style="display:flex;gap:16px;padding:14px">
       <div class="seat-area" style="flex:1">
@@ -4076,6 +4098,28 @@ async function applyHRAutoZone(){
       mSeats=Math.floor(mSeats*activeCells.length/total);
       fSeats=activeCells.length-mSeats;
     }
+    // 수동 입력 모드 + vertical/horizontal: 남/여 경계를 완전한 열/행 단위로 올림
+    if(source==='manual' && (dir==='vertical' || dir==='horizontal')){
+      // 각 열(혹은 행)의 활성 좌석 수 계산
+      const bucket={};  // {colIdx or rowIdx: 활성 좌석 수}
+      activeCells.forEach(c=>{
+        const k=dir==='vertical'?c.c:c.r;
+        bucket[k]=(bucket[k]||0)+1;
+      });
+      const bucketKeys=Object.keys(bucket).map(Number).sort((a,b)=>a-b);
+      // 남자 좌석을 완전한 열/행 단위로 올림
+      let accumM=0;
+      let mBucketCount=0;
+      for(const k of bucketKeys){
+        if(accumM>=mSeats) break;
+        accumM+=bucket[k];
+        mBucketCount++;
+      }
+      mSeats=accumM;
+      fSeats=activeCells.length-mSeats;
+      // 활성 좌석이 매우 비균등이면 F가 음수가 될 수 있음 - 보정
+      if(fSeats<0){fSeats=0; mSeats=activeCells.length;}
+    }
     // 남는 좌석은 zone 없이 (미지정)
     assignZones(activeCells, [{key:'M',count:mSeats},{key:'F',count:fSeats}], dir, 'gender');
   } else if(kind==='ban'){
@@ -4559,6 +4603,24 @@ function toggleHRZoneEditMode(){
 function hrSetZonePaint(v){
   _hrZonePaint=v;
   renderHRMain();
+}
+/* 이 강의실의 모든 구역 초기화 (담임도 가능) */
+async function hrResetAllZones(){
+  const room=S_HR.rooms.find(r=>r.id===S_HR.activeRoomId);
+  if(!room){toast('강의실 선택 필요','err');return;}
+  const counted=room.cells.filter(c=>c.state==='active' && (c.gender||c.zoneBan)).length;
+  if(!counted){toast('초기화할 구역이 없습니다','');return;}
+  if(!confirm(`⚠ "${room.name}"의 모든 구역(남/여/반 색)을 초기화합니다.\n\n대상: ${counted}칸\n(좌석 상태·학생 배정은 그대로 유지됩니다)\n\n계속할까요?`)) return;
+  room.cells.forEach(c=>{
+    if(c.state==='active'){ delete c.gender; delete c.zoneBan; }
+  });
+  hrMarkDirty();
+  try{
+    await saveHR();
+    renderHRMain();
+    toast(`🧹 ${counted}칸의 구역이 초기화되었습니다`,'ok');
+    writeLog('담임시간 구역 리셋',`${room.name} ${counted}칸`);
+  }catch(e){toast('저장 실패: '+e.message,'err');}
 }
 /* 좌석에 구역 페인트 적용 */
 function hrPaintSeatZone(cellKey){
@@ -5952,6 +6014,49 @@ function renderBuPrevMode(){
   if(el) el.textContent=text;
 }
 
+/* 담임시간 명단 업로드 양식 다운로드 */
+function downloadHRTemplate(){
+  const wb=XLSX.utils.book_new();
+  const rows=[
+    ['반','학번','이름','성별','반코드'],
+    ['R1','1','홍길동','남','71'],
+    ['R1','2','김영희','여','71'],
+    ['E1','3','박철수','남','72'],
+    ['E2','4','이지은','여','72'],
+    ['2-1K','5','최민수','남','75'],
+  ];
+  const ws=XLSX.utils.aoa_to_sheet(rows);
+  ws['!cols']=[{wch:10},{wch:8},{wch:12},{wch:8},{wch:10}];
+  XLSX.utils.book_append_sheet(wb,ws,'담임시간명단');
+  // 안내 시트
+  const guide=[
+    ['담임시간 명단 업로드 양식 안내'],
+    [],
+    ['[필수 컬럼]'],
+    ['반, 학번, 이름 (성별·반코드는 선택이지만 권장)'],
+    [],
+    ['[자동 분배 방식]'],
+    ['- "반" 이름이 "반 그룹 매핑"에 등록돼 있으면 해당 강의실로 자동 배치됩니다'],
+    ['- 매핑 안 된 반의 학생은 미배정 상태로 남고, 수동 배치가 필요합니다'],
+    [],
+    ['[자동 구역 분리 활용]'],
+    ['- 성별 컬럼이 있으면 "자동 구역 분리 > 성별 구역만"에서 활용됩니다'],
+    ['- 성별이 없으면 반 구역으로만 분리 가능'],
+    [],
+    ['[업로드 범위]'],
+    ['- "전체 교체": 담임시간 명단 전체를 교체 (매핑 기반 자동 분배)'],
+    ['- "이 강의실만": 현재 강의실 명단만 교체 (반 매핑 무시)'],
+    [],
+    ['예시 데이터는 "담임시간명단" 시트를 참고하세요. 색상·서식은 지워도 됩니다.'],
+  ];
+  const wsGuide=XLSX.utils.aoa_to_sheet(guide);
+  wsGuide['!cols']=[{wch:60}];
+  XLSX.utils.book_append_sheet(wb,wsGuide,'안내');
+  const today=new Date();
+  const ymd=`${today.getFullYear()}${String(today.getMonth()+1).padStart(2,'0')}${String(today.getDate()).padStart(2,'0')}`;
+  XLSX.writeFile(wb,`담임시간_명단양식_${ymd}.xlsx`);
+  toast('📥 양식 다운로드 완료','ok');
+}
 function downloadBulkTemplate(){
   const wb=XLSX.utils.book_new();
   const rows=[
