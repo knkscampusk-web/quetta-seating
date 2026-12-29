@@ -3404,10 +3404,79 @@ function renderHRMain(){
         <div class="board" style="max-width:${(72+3)*activeRoom.cols}px;margin:0 auto 10px">칠 판</div>
         <div class="seat-grid" style="grid-template-columns:${hrGetColTpl(activeRoom)}">${renderHRSeats(activeRoom)}</div>
       </div>
-      ${(_hrEditMode||_hrZoneEditMode)?'':renderHRUnassignedSidebar(activeRoom)}
+      ${_hrEditMode?renderHREditSidebar(activeRoom):(_hrZoneEditMode?'':renderHRUnassignedSidebar(activeRoom))}
     </div>
   `;
   if(window.lucide) lucide.createIcons();
+}
+
+/* 담임시간 배열 편집 전용 사이드바 (모의고사 편집 UI 포팅) */
+function renderHREditSidebar(room){
+  const activeCount=room.cells.filter(c=>c.state==='active').length;
+  const blockedCount=room.cells.filter(c=>c.state==='blocked').length;
+  const voidCount=room.cells.filter(c=>c.state==='void').length;
+  return `<aside class="unassigned-sidebar" style="width:240px;flex-shrink:0;background:#fff;border-radius:9px;border:1px solid var(--sl200);box-shadow:var(--shadow-sm);position:sticky;top:8px;max-height:calc(100vh - 100px);display:flex;flex-direction:column;overflow-y:auto">
+    <div class="sb-hd" style="padding:10px 12px;background:linear-gradient(135deg,#fef3c7,#fef08a);border-bottom:1px solid #fde68a">
+      <div style="display:flex;align-items:center;gap:6px;margin-bottom:4px">
+        <i data-lucide="layout-grid" style="width:13px;height:13px;color:#78350f"></i>
+        <h4 style="font-size:13px;font-weight:800;color:#78350f;flex:1;margin:0">배열 편집</h4>
+      </div>
+      <div style="font-size:11px;font-weight:700;color:#78350f">${escapeHtml(room.name)}</div>
+      <div style="font-size:10px;color:#92400e;margin-top:4px">좌석 클릭: 사용 → 공백 → 없음 → 사용</div>
+    </div>
+    <!-- 크기 -->
+    <div style="padding:10px 12px;border-bottom:1px solid var(--sl100)">
+      <div style="font-size:11px;font-weight:800;color:var(--sl600);margin-bottom:8px">크기</div>
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">
+        <span style="font-size:11px;color:var(--sl500);display:flex;align-items:center;gap:4px"><i data-lucide="rows-3" style="width:12px;height:12px"></i> 행</span>
+        <div style="display:flex;align-items:center;gap:4px">
+          <button onclick="hrEditRemoveRow()" ${room.rows<=1?'disabled':''} style="width:24px;height:24px;border:1px solid var(--sl200);background:#fff;border-radius:5px;cursor:pointer;font-weight:800;color:#dc2626">−</button>
+          <span style="min-width:28px;text-align:center;font-weight:800;font-size:13px">${room.rows}</span>
+          <button onclick="hrEditAddRow()" ${room.rows>=20?'disabled':''} style="width:24px;height:24px;border:1px solid var(--sl200);background:#fff;border-radius:5px;cursor:pointer;font-weight:800;color:var(--teal-dark)">+</button>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between">
+        <span style="font-size:11px;color:var(--sl500);display:flex;align-items:center;gap:4px"><i data-lucide="columns-3" style="width:12px;height:12px"></i> 열</span>
+        <div style="display:flex;align-items:center;gap:4px">
+          <button onclick="hrEditRemoveCol()" ${room.cols<=1?'disabled':''} style="width:24px;height:24px;border:1px solid var(--sl200);background:#fff;border-radius:5px;cursor:pointer;font-weight:800;color:#dc2626">−</button>
+          <span style="min-width:28px;text-align:center;font-weight:800;font-size:13px">${room.cols}</span>
+          <button onclick="hrEditAddCol()" ${room.cols>=20?'disabled':''} style="width:24px;height:24px;border:1px solid var(--sl200);background:#fff;border-radius:5px;cursor:pointer;font-weight:800;color:var(--teal-dark)">+</button>
+        </div>
+      </div>
+    </div>
+    <!-- 일괄 작업 -->
+    <div style="padding:10px 12px;border-bottom:1px solid var(--sl100)">
+      <div style="font-size:11px;font-weight:800;color:var(--sl600);margin-bottom:8px">일괄 작업</div>
+      <div style="display:flex;flex-direction:column;gap:5px">
+        <button class="btn btn-ghost btn-sm" onclick="hrEditAllActive()" title="모든 좌석을 사용 상태로 되돌림" style="justify-content:flex-start"><i data-lucide="rotate-ccw" style="width:12px;height:12px"></i> 전체 사용으로</button>
+        <button class="btn btn-ghost btn-sm" onclick="hrEditForceRenum()" title="좌석번호 재계산" style="justify-content:flex-start"><i data-lucide="hash" style="width:12px;height:12px"></i> 번호 재계산</button>
+      </div>
+    </div>
+    <!-- 상태 요약 -->
+    <div style="padding:10px 12px">
+      <div style="font-size:11px;font-weight:800;color:var(--sl600);margin-bottom:8px">상태 · 요약</div>
+      <div style="display:flex;flex-direction:column;gap:6px;font-size:11px">
+        <div style="display:flex;align-items:center;gap:6px">
+          <span style="width:14px;height:14px;background:#fefce8;border:1.5px solid #facc15;border-radius:3px"></span>
+          <span style="flex:1">사용</span>
+          <span style="font-weight:800;color:var(--teal-dark)">${activeCount}</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px">
+          <span style="width:14px;height:14px;background:#fde68a;border:1.5px solid #f59e0b;border-radius:3px"></span>
+          <span style="flex:1">공백</span>
+          <span style="font-weight:800;color:#92400e">${blockedCount}</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px">
+          <span style="width:14px;height:14px;background:#fef3c7;border:1.5px dashed #f59e0b;border-radius:3px"></span>
+          <span style="flex:1">없음</span>
+          <span style="font-weight:800;color:var(--sl500)">${voidCount}</span>
+        </div>
+      </div>
+      <div style="font-size:10px;color:var(--sl400);margin-top:8px;line-height:1.5;padding:6px 8px;background:var(--sl50);border-radius:5px">
+        💡 편집 후 반드시 <b>[배열 저장]</b> 눌러주세요
+      </div>
+    </div>
+  </aside>`;
 }
 
 function hrGetColTpl(room){
@@ -4677,6 +4746,102 @@ function hrCycleSeatState(cellKey){
   });
   _hrEditDirty=true;
   renderHRMain();
+}
+/* 담임시간 — 행/열 추가·삭제 (모의고사 editAddRow 등과 동일 패턴) */
+function hrEditAddRow(){
+  if(!_hrEditMode) return;
+  const room=S_HR.rooms.find(r=>r.id===S_HR.activeRoomId);
+  if(!room || room.rows>=20) return;
+  const r=room.rows;
+  for(let c=0;c<room.cols;c++) room.cells.push({r,c,state:'active',n:0,dn:0});
+  room.rows++;
+  _renum(room.cells);
+  _hrEditDirty=true;
+  renderHRMain();
+}
+function hrEditRemoveRow(){
+  if(!_hrEditMode) return;
+  const room=S_HR.rooms.find(r=>r.id===S_HR.activeRoomId);
+  if(!room || room.rows<=1) return;
+  const lastRow=room.rows-1;
+  const toClear=room.cells.filter(c=>c.r===lastRow && c.state==='active' && c.n!=null);
+  const occupants=[];
+  toClear.forEach(c=>{
+    const stu=S_HR.students.find(s=>s.고사장===room.id && +s.자리===c.n);
+    if(stu) occupants.push(stu);
+  });
+  if(occupants.length){
+    if(!confirm(`⚠ 마지막 행에 배정된 ${occupants.length}명이 저장 시 미배정으로 돌아갑니다.\n계속할까요?`)) return;
+    occupants.forEach(s=>{s.자리=0;});
+  }
+  room.cells=room.cells.filter(c=>c.r!==lastRow);
+  room.rows--;
+  _renum(room.cells);
+  _hrEditDirty=true;
+  renderHRMain();
+}
+function hrEditAddCol(){
+  if(!_hrEditMode) return;
+  const room=S_HR.rooms.find(r=>r.id===S_HR.activeRoomId);
+  if(!room || room.cols>=20) return;
+  const c=room.cols;
+  for(let r=0;r<room.rows;r++) room.cells.push({r,c,state:'active',n:0,dn:0});
+  room.cols++;
+  _renum(room.cells);
+  _hrEditDirty=true;
+  renderHRMain();
+}
+function hrEditRemoveCol(){
+  if(!_hrEditMode) return;
+  const room=S_HR.rooms.find(r=>r.id===S_HR.activeRoomId);
+  if(!room || room.cols<=1) return;
+  const lastCol=room.cols-1;
+  const toClear=room.cells.filter(c=>c.c===lastCol && c.state==='active' && c.n!=null);
+  const occupants=[];
+  toClear.forEach(c=>{
+    const stu=S_HR.students.find(s=>s.고사장===room.id && +s.자리===c.n);
+    if(stu) occupants.push(stu);
+  });
+  if(occupants.length){
+    if(!confirm(`⚠ 마지막 열에 배정된 ${occupants.length}명이 저장 시 미배정으로 돌아갑니다.\n계속할까요?`)) return;
+    occupants.forEach(s=>{s.자리=0;});
+  }
+  room.cells=room.cells.filter(c=>c.c!==lastCol);
+  room.cols--;
+  _renum(room.cells);
+  _hrEditDirty=true;
+  renderHRMain();
+}
+/* 일괄 작업 */
+function hrEditAllActive(){
+  if(!_hrEditMode) return;
+  const room=S_HR.rooms.find(r=>r.id===S_HR.activeRoomId);
+  if(!room) return;
+  if(!confirm('모든 좌석을 활성 상태로 되돌립니다. 계속할까요?')) return;
+  room.cells.forEach(c=>{c.state='active';});
+  _renum(room.cells);
+  _hrEditDirty=true;
+  renderHRMain();
+}
+function hrEditForceRenum(){
+  if(!_hrEditMode) return;
+  const room=S_HR.rooms.find(r=>r.id===S_HR.activeRoomId);
+  if(!room) return;
+  // 학생 자리 → (r,c) 백업 후 재부여 → 학생 자리 재매핑
+  const stuPosMap=new Map();
+  S_HR.students.filter(s=>s.고사장===room.id && s.자리).forEach(s=>{
+    const c=room.cells.find(x=>x.n === +s.자리);
+    if(c) stuPosMap.set(s._i, {r:c.r, c:c.c});
+  });
+  _renum(room.cells);
+  stuPosMap.forEach((pos, stuIdx)=>{
+    const nc=room.cells.find(x=>x.r===pos.r && x.c===pos.c);
+    const s=S_HR.students[stuIdx];
+    if(s && nc) s.자리 = nc.n || 0;
+  });
+  _hrEditDirty=true;
+  renderHRMain();
+  toast('🔢 번호 재계산 완료','ok');
 }
 /* 담임시간 배열 편집 저장 */
 async function hrEditSaveLayout(){
