@@ -4661,6 +4661,20 @@ function hrCycleSeatState(cellKey){
   }
   const next=cur==='active'?'blocked':cur==='blocked'?'void':'active';
   cell.state=next;
+  // 학생 자리 → (r,c) 좌표 백업 (번호 재계산 전)
+  const stuPosMap=new Map();
+  S_HR.students.filter(s=>s.고사장===room.id && s.자리).forEach(s=>{
+    const c=room.cells.find(x=>x.n === +s.자리);
+    if(c) stuPosMap.set(s._i, {r:c.r, c:c.c});
+  });
+  // 좌석 번호 재계산 (모의고사 _renum과 동일 로직)
+  _renum(room.cells);
+  // 학생 자리를 새 번호로 매핑
+  stuPosMap.forEach((pos, stuIdx)=>{
+    const nc=room.cells.find(x=>x.r===pos.r && x.c===pos.c);
+    const s=S_HR.students[stuIdx];
+    if(s && nc) s.자리 = nc.n || 0;
+  });
   _hrEditDirty=true;
   renderHRMain();
 }
@@ -4668,6 +4682,20 @@ function hrCycleSeatState(cellKey){
 async function hrEditSaveLayout(){
   if(!_hrEditMode) return;
   try{
+    // 저장 전 전 강의실 번호 재계산 보장 (혹시 모를 누락 방지)
+    S_HR.rooms.forEach(room=>{
+      const stuPosMap=new Map();
+      S_HR.students.filter(s=>s.고사장===room.id && s.자리).forEach(s=>{
+        const c=room.cells.find(x=>x.n === +s.자리);
+        if(c) stuPosMap.set(s._i, {r:c.r, c:c.c});
+      });
+      _renum(room.cells);
+      stuPosMap.forEach((pos, stuIdx)=>{
+        const nc=room.cells.find(x=>x.r===pos.r && x.c===pos.c);
+        const s=S_HR.students[stuIdx];
+        if(s && nc) s.자리 = nc.n || 0;
+      });
+    });
     await saveHR();
     _hrEditDirty=false; _hrEditMode=false; _hrEditOrigRooms=null;
     toast('💾 배열 저장 완료','ok');
